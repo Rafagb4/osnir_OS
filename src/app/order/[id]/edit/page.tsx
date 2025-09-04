@@ -170,6 +170,7 @@ export default function EditOrderPage() {
                                             <SelectItem value="Finalizado">Finalizado</SelectItem>
                                         </SelectContent>
                                     </Select>
+                                    <FormMessage />
                                 </FormItem>
                             )}/>
                         </CardContent>
@@ -234,7 +235,7 @@ export default function EditOrderPage() {
                                 <FormItem><FormLabel>Defeitos Relatados</FormLabel><FormControl><Textarea rows={3} placeholder="Defeitos relatados pelo cliente" {...field} /></FormControl><FormMessage /></FormItem>
                             )}/>
                             <FormField control={form.control} name="description" render={({ field }) => (
-                                <FormItem><FormLabel>Relatório Técnico</FormLabel><FormControl><Textarea rows={3} placeholder="Relatório técnico detalhado" {...field} /></FormControl><FormMessage /></FormAtem>
+                                <FormItem><FormLabel>Relatório Técnico</FormLabel><FormControl><Textarea rows={3} placeholder="Relatório técnico detalhado" {...field} /></FormControl><FormMessage /></FormItem>
                             )}/>
                             <FormField control={form.control} name="notes" render={({ field }) => (
                                 <FormItem><FormLabel>Garantia / Observações</FormLabel><FormControl><Textarea rows={3} placeholder="Detalhes da garantia e outras observações" {...field} /></FormControl><FormMessage /></FormItem>
