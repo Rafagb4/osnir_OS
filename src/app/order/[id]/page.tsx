@@ -38,9 +38,28 @@ export default function ServiceOrderPage() {
       const foundOrder = getServiceOrderById(id);
       setOrder(foundOrder);
     }
-    const savedLogoUrl = localStorage.getItem('companyLogoUrl');
-    if (savedLogoUrl) {
-      setLogoUrl(JSON.parse(savedLogoUrl));
+    const savedLogo = localStorage.getItem('companyData');
+    if (savedLogo) {
+      const companyData = JSON.parse(savedLogo);
+      if (companyData.logoUrl) {
+          setLogoUrl(companyData.logoUrl);
+      }
+    }
+
+    const handleStorageChange = () => {
+        const savedLogo = localStorage.getItem('companyData');
+        if (savedLogo) {
+            const companyData = JSON.parse(savedLogo);
+            if (companyData.logoUrl) {
+                setLogoUrl(companyData.logoUrl);
+            }
+        }
+    }
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
     }
   }, [id, getServiceOrderById]);
 
