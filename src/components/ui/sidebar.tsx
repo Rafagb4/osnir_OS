@@ -39,7 +39,7 @@ function SidebarContent() {
       <div className="bg-[#0D6EFD] relative flex flex-col items-center justify-center py-6 px-4">
         <Image
           alt="Logo WG Diesel E Direção"
-          className="rounded-full w-20 h-20 object-cover"
+          className="rounded-full w-20 h-20 object-cover z-10"
           height="80"
           src="https://i.imgur.com/J1yJO3s.png"
           width="80"
