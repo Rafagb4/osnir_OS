@@ -1,3 +1,4 @@
+
 export type ServiceOrderStatus = 'Aberta' | 'Agendada' | 'Em Progresso' | 'Concluída' | 'Finalizado';
 export type ServiceOrderUrgency = 'Alta' | 'Média' | 'Baixa';
 
@@ -13,13 +14,15 @@ export type ServiceOrder = {
   customerPhone: string;
   serviceType: string;
   location: string;
-  description: string; // Laudo Tecnico
+  description: string; // Laudo Tecnico (Relatório Técnico)
   urgency: ServiceOrderUrgency;
   status: ServiceOrderStatus;
   technicianId?: string;
   scheduledTime?: string;
-  createdAt: string;
+  createdAt: string; // Data de Recebimento
+  deliveryDate?: string; // Data de Entrega
   equipments: string;
+  reportedDefects?: string; // Defeitos Relatados
   items: ServiceOrderItem[];
   discount: number;
   notes: string; // Garantia / OBS

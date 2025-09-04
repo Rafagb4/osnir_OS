@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -50,7 +51,7 @@ function ServiceOrderListItem({ order, onToggle, isOpen }: { order: ServiceOrder
       {isOpen && (
         <div className="flex justify-center space-x-8 action-buttons">
           <Button aria-label="Editar" className="bg-blue-600 rounded-md p-3 text-white shadow-md hover:bg-blue-700" size="icon" asChild>
-            <Link href={`/order/${order.id}`}>
+            <Link href={`/order/${order.id}/edit`}>
                 <Pencil className="text-lg" />
             </Link>
           </Button>

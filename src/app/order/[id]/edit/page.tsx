@@ -1,0 +1,250 @@
+
+'use client';
+
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useState, useCallback } from 'react';
+import type { ServiceOrder } from '@/lib/types';
+import { useForm, useFieldArray } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, PlusCircle, Trash2, MoreVertical } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const formSchema = z.object({
+  id: z.string(),
+  customerName: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres.'),
+  customerPhone: z.string().min(10, 'O número de telefone parece muito curto.'),
+  status: z.enum(['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado']),
+  createdAt: z.string(),
+  deliveryDate: z.string().optional(),
+  equipments: z.string().min(1, 'Equipamentos é obrigatório.'),
+  reportedDefects: z.string().optional(),
+  description: z.string().min(10, 'Forneça um relatório técnico detalhado.'), // Laudo Técnico
+  notes: z.string().optional(), // Garantia
+  items: z.array(z.object({
+    description: z.string().min(1, 'A descrição é obrigatória.'),
+    quantity: z.coerce.number().min(1, 'A quantidade deve ser pelo menos 1.'),
+    price: z.coerce.number().min(0, 'O preço não pode ser negativo.'),
+  })).min(1, 'Pelo menos um item de serviço é necessário.'),
+  discount: z.coerce.number().min(0, 'O desconto não pode ser negativo.').default(0),
+  // Fields not in the edit UI but needed for the type
+  serviceType: z.string(),
+  location: z.string(),
+  urgency: z.enum(['Baixa', 'Média', 'Alta']),
+});
+
+type EditOrderFormValues = z.infer<typeof formSchema>;
+
+export default function EditOrderPage() {
+  const params = useParams();
+  const router = useRouter();
+  const { toast } = useToast();
+  const id = params.id as string;
+  
+  const [order, setOrder] = useState<ServiceOrder | null>(null);
+
+  const form = useForm<EditOrderFormValues>({
+    resolver: zodResolver(formSchema),
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "items"
+  });
+
+  const loadOrderFromStorage = useCallback(() => {
+    const savedOrdersRaw = localStorage.getItem('serviceOrders');
+    if (savedOrdersRaw) {
+      const savedOrders = JSON.parse(savedOrdersRaw) as ServiceOrder[];
+      const foundOrder = savedOrders.find(o => o.id === id);
+      if (foundOrder) {
+        setOrder(foundOrder);
+        form.reset({
+          ...foundOrder,
+          deliveryDate: foundOrder.deliveryDate ? foundOrder.deliveryDate.split('T')[0] : '',
+          createdAt: foundOrder.createdAt ? foundOrder.createdAt.split('T')[0] : '',
+        });
+      }
+    }
+  }, [id, form]);
+
+  useEffect(() => {
+    if (id) {
+      loadOrderFromStorage();
+    }
+  }, [id, loadOrderFromStorage]);
+  
+  const handleSave = (values: EditOrderFormValues) => {
+    try {
+      const savedOrdersRaw = localStorage.getItem('serviceOrders');
+      const savedOrders = savedOrdersRaw ? JSON.parse(savedOrdersRaw) as ServiceOrder[] : [];
+      
+      const updatedOrders = savedOrders.map(o => {
+        if (o.id === id) {
+          return {
+            ...o, // keep original data
+            ...values, // overwrite with form values
+            deliveryDate: values.deliveryDate ? new Date(values.deliveryDate).toISOString() : o.deliveryDate,
+            createdAt: values.createdAt ? new Date(values.createdAt).toISOString() : o.createdAt,
+          };
+        }
+        return o;
+      });
+
+      localStorage.setItem('serviceOrders', JSON.stringify(updatedOrders));
+      window.dispatchEvent(new Event('storage'));
+
+      toast({
+        title: 'Sucesso!',
+        description: 'Ordem de serviço foi atualizada.',
+      });
+      router.push('/orders');
+    } catch (error) {
+       console.error("Failed to save order:", error);
+       toast({
+        variant: "destructive",
+        title: "Erro ao Salvar",
+        description: "Não foi possível salvar a ordem de serviço.",
+      });
+    }
+  };
+
+  if (!order) {
+    return <div className="p-8">Carregando Ordem de Serviço...</div>;
+  }
+  
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(handleSave)}>
+        <header className="flex items-center justify-between bg-blue-600 px-3 sm:px-4 py-3 text-white">
+            <Button variant="ghost" size="icon" onClick={() => router.back()} className="text-white hover:bg-blue-700 hover:text-white">
+                <ArrowLeft />
+            </Button>
+            <h1 className="font-semibold text-lg sm:text-xl leading-none select-none">
+            Ordem de Serviço
+            </h1>
+            <div className="flex items-center space-x-2">
+            <Button type="submit" variant="ghost" className="text-white hover:bg-blue-700 hover:text-white font-semibold text-sm sm:text-base leading-none select-none">
+                SALVAR
+            </Button>
+             <Button variant="ghost" size="icon" className="text-white hover:bg-blue-700 hover:text-white">
+                <MoreVertical />
+            </Button>
+            </div>
+        </header>
+
+        <Tabs defaultValue="resumo" className="w-full">
+            <TabsList className="w-full justify-around rounded-none border-b">
+                <TabsTrigger value="resumo" className="text-xs sm:text-sm">RESUMO</TabsTrigger>
+                <TabsTrigger value="items" className="text-xs sm:text-sm">ITENS</TabsTrigger>
+                <TabsTrigger value="equipamentos" className="text-xs sm:text-sm">DETALHES</TabsTrigger>
+            </TabsList>
+            
+            <main className="px-4 sm:px-6 py-4 space-y-4 max-w-2xl mx-auto">
+                 <TabsContent value="resumo">
+                     <Card>
+                        <CardContent className="p-6 space-y-4">
+                            <FormField control={form.control} name="customerName" render={({ field }) => (
+                                <FormItem><FormLabel>Nome do Cliente</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                             <FormField control={form.control} name="customerPhone" render={({ field }) => (
+                                <FormItem><FormLabel>Telefone</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name="status" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Status</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                        <SelectContent>
+                                            <SelectItem value="Aberta">Aberta</SelectItem>
+                                            <SelectItem value="Agendada">Agendada</SelectItem>
+                                            <SelectItem value="Em Progresso">Em Progresso</SelectItem>
+                                            <SelectItem value="Concluída">Concluída</SelectItem>
+                                            <SelectItem value="Finalizado">Finalizado</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </FormItem>
+                            )}/>
+                        </CardContent>
+                     </Card>
+                </TabsContent>
+
+                <TabsContent value="items">
+                     <Card>
+                        <CardContent className="p-6 space-y-4">
+                            <div>
+                                <FormLabel>Itens de Serviço/Produto</FormLabel>
+                                <div className="space-y-4 mt-2">
+                                    {fields.map((field, index) => (
+                                    <div key={field.id} className="grid grid-cols-[1fr_auto_auto_auto] gap-2 items-end p-3 border rounded-md relative">
+                                        <FormField control={form.control} name={`items.${index}.description`} render={({ field }) => (
+                                            <FormItem><FormLabel className="text-xs">Descrição</FormLabel><FormControl><Input placeholder="Descrição do item" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )}/>
+                                        <FormField control={form.control} name={`items.${index}.quantity`} render={({ field }) => (
+                                            <FormItem><FormLabel className="text-xs">Qtd.</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )}/>
+                                        <FormField control={form.control} name={`items.${index}.price`} render={({ field }) => (
+                                            <FormItem><FormLabel className="text-xs">Preço</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
+                                        )}/>
+                                        <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}><Trash2 className="h-4 w-4" /></Button>
+                                    </div>
+                                    ))}
+                                    <Button type="button" variant="outline" size="sm" onClick={() => append({ description: '', quantity: 1, price: 0 })}>
+                                      <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Item
+                                    </Button>
+                                </div>
+                            </div>
+                            <FormField control={form.control} name="discount" render={({ field }) => (
+                                <FormItem><FormLabel>Desconto (R$)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                        </CardContent>
+                     </Card>
+                </TabsContent>
+
+                <TabsContent value="equipamentos">
+                    <Card>
+                        <CardContent className="p-6 space-y-4">
+                            <div className="flex justify-center space-x-4">
+                                <FormField control={form.control} name="createdAt" render={({ field }) => (
+                                    <FormItem className="flex-1">
+                                        <FormLabel className="text-center block">Data de Recebimento</FormLabel>
+                                        <FormControl><Input type="date" {...field} className="text-center"/></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                                <FormField control={form.control} name="deliveryDate" render={({ field }) => (
+                                    <FormItem className="flex-1">
+                                        <FormLabel className="text-center block">Data de Entrega</FormLabel>
+                                        <FormControl><Input type="date" {...field} className="text-center"/></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                            </div>
+                            <FormField control={form.control} name="equipments" render={({ field }) => (
+                                <FormItem><FormLabel>Equipamentos</FormLabel><FormControl><Textarea rows={3} placeholder="Equipamentos" {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name="reportedDefects" render={({ field }) => (
+                                <FormItem><FormLabel>Defeitos Relatados</FormLabel><FormControl><Textarea rows={3} placeholder="Defeitos relatados pelo cliente" {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name="description" render={({ field }) => (
+                                <FormItem><FormLabel>Relatório Técnico</FormLabel><FormControl><Textarea rows={3} placeholder="Relatório técnico detalhado" {...field} /></FormControl><FormMessage /></FormAtem>
+                            )}/>
+                            <FormField control={form.control} name="notes" render={({ field }) => (
+                                <FormItem><FormLabel>Garantia / Observações</FormLabel><FormControl><Textarea rows={3} placeholder="Detalhes da garantia e outras observações" {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </main>
+        </Tabs>
+      </form>
+    </Form>
+  );
+}

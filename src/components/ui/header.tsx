@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useSidebar } from '@/hooks/use-sidebar';
@@ -9,8 +10,9 @@ import Link from 'next/link';
 function getTitle(pathname: string): string {
     if (pathname === '/') return 'Home';
     if (pathname.startsWith('/orders/new')) return 'Nova Ordem de Serviço';
-    if (pathname.startsWith('/orders')) return 'Ordens de Serviço';
+    if (pathname.startsWith('/order/') && pathname.endsWith('/edit')) return 'Editar Ordem de Serviço';
     if (pathname.startsWith('/order/')) return 'Detalhes da Ordem de Serviço';
+    if (pathname.startsWith('/orders')) return 'Ordens de Serviço';
     if (pathname.startsWith('/settings/company')) return 'Dados da Empresa';
     if (pathname.startsWith('/settings')) return 'Configurações';
     return 'WG Diesel';
@@ -28,7 +30,7 @@ export default function Header() {
     }
 
     // These pages have their own custom header with a back button
-    const hasCustomHeader = pathname.startsWith('/settings/company');
+    const hasCustomHeader = pathname.startsWith('/settings/company') || (pathname.startsWith('/order/') && pathname.endsWith('/edit'));
     if (hasCustomHeader) {
         return null;
     }
