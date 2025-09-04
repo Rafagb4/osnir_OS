@@ -41,7 +41,7 @@ function SidebarContent() {
           alt="Logo WG Diesel E Direção"
           className="rounded-full w-20 h-20 object-cover z-10"
           height="80"
-          src="https://i.imgur.com/J1yJO3s.png"
+          src="https://i.imgur.com/vXXLqvE.png"
           width="80"
           data-ai-hint="mechanic logo"
         />
