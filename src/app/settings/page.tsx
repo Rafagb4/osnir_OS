@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Building, Download, Upload, Info } from 'lucide-react';
-import Link from 'next/link';
+import { Building, Download, Upload, Info } from 'lucide-react';
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -100,15 +99,6 @@ export default function SettingsPage() {
 
   return (
     <div className="bg-white font-sans flex flex-col min-h-screen">
-       <header className="bg-blue-600 flex items-center px-4 h-14 text-white shadow-md shrink-0">
-         <Button variant="ghost" size="icon" asChild className="text-white hover:bg-blue-700 hover:text-white -ml-2">
-            <Link href="/">
-              <ArrowLeft />
-            </Link>
-          </Button>
-        <h1 className="font-semibold text-lg leading-none ml-2 select-none">Configurações</h1>
-      </header>
-
       <main className="flex-grow px-5 pt-5 pb-20">
         <section className="mb-7">
           <h2 className="text-cyan-400 text-sm font-semibold mb-3 select-none">Perfil</h2>
