@@ -43,31 +43,11 @@ const urgencyColors: Record<ServiceOrderUrgency, string> = {
 const statusIcons: Record<ServiceOrderStatus, React.ReactNode> = {
   Open: <CircleDot className="text-blue-500" />,
   Scheduled: <Calendar className="text-yellow-500" />,
-  'In Progress': <Clock className="text-orange-500 animate-spin-slow" />,
+  'In Progress': <Clock className="text-orange-500" />,
   Completed: <CheckCircle2 className="text-green-500" />,
 };
 
 export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: ServiceOrderCardProps) {
-
-  React.useEffect(() => {
-    // Add a custom animation for the spinning clock icon
-    const styleId = 'spin-slow-animation';
-    if (!document.getElementById(styleId)) {
-        const style = document.createElement('style');
-        style.id = styleId;
-        style.innerHTML = `
-        @keyframes spin-slow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .animate-spin-slow {
-            animation: spin-slow 3s linear infinite;
-        }
-        `;
-        document.head.appendChild(style);
-    }
-  }, []);
-
   const handleAssignTechnician = (technicianId: string) => {
     onUpdateOrder({ ...order, technicianId, status: 'Scheduled' });
   };
@@ -76,6 +56,15 @@ export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: 
 
   return (
     <Card className="flex flex-col hover:shadow-lg transition-shadow duration-300">
+      <style>{`
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 3s linear infinite;
+        }
+      `}</style>
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
@@ -98,7 +87,7 @@ export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: 
           <span>{order.location}</span>
         </div>
         <div className="flex items-center gap-2 text-sm">
-            {statusIcons[order.status]}
+            {order.status === 'In Progress' ? <Clock className="text-orange-500 animate-spin-slow" /> : statusIcons[order.status]}
             <span className="font-medium">{order.status}</span>
         </div>
         {assignedTechnician && (
