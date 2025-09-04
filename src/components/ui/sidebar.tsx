@@ -41,7 +41,7 @@ function SidebarContent() {
           alt="Logo WG Diesel"
           className="w-20 h-20 object-contain z-10"
           height="80"
-          src="https://i.imgur.com/9n8ODyB.png"
+          src="https://i.imgur.com/J1yJO3s.png"
           width="80"
           data-ai-hint="mechanic mascot logo"
         />

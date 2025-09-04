@@ -96,7 +96,7 @@ export default function ServiceOrderPage() {
                  {/* Company Header */}
                 <div className="flex justify-between items-start mb-8">
                     <div className="flex items-center gap-4">
-                        <Image src="https://i.imgur.com/9n8ODyB.png" alt="WG Diesel Logo" width={100} height={100} data-ai-hint="mechanic mascot logo"/>
+                        <Image src="https://i.imgur.com/J1yJO3s.png" alt="WG Diesel Logo" width={100} height={100} data-ai-hint="mechanic mascot logo"/>
                         <div>
                             <h2 className="text-2xl font-bold text-gray-800">WG Diesel E Direção Hidráulica</h2>
                             <p className="text-sm text-muted-foreground">Wesley/Frank/Wilson</p>
