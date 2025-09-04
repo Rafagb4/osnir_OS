@@ -11,19 +11,27 @@ type DashboardProps = {
   initialOrders: ServiceOrder[];
 };
 
-const StatCard = ({ icon: Icon, value, label, color, bgColor }: { icon: React.ElementType, value: string | number, label: string, color: string, bgColor: string }) => (
-    <Card className="shadow">
-      <CardContent className="flex items-center space-x-4 p-4">
-        <div className={`flex items-center justify-center w-10 h-10 rounded-full ${bgColor} ${color}`}>
-          <Icon className="text-lg" />
-        </div>
-        <div>
-          <p className="font-semibold text-gray-800 text-sm leading-none">{value}</p>
-          <p className="text-gray-500 text-xs leading-tight">{label}</p>
-        </div>
-      </CardContent>
-    </Card>
-);
+const StatCard = ({ icon: Icon, value, label, color, bgColor, href }: { icon: React.ElementType, value: string | number, label: string, color: string, bgColor: string, href?: string }) => {
+    const cardContent = (
+         <Card className="shadow hover:shadow-lg transition-shadow">
+            <CardContent className="flex items-center space-x-4 p-4">
+                <div className={`flex items-center justify-center w-10 h-10 rounded-full ${bgColor} ${color}`}>
+                <Icon className="text-lg" />
+                </div>
+                <div>
+                <p className="font-semibold text-gray-800 text-sm leading-none">{value}</p>
+                <p className="text-gray-500 text-xs leading-tight">{label}</p>
+                </div>
+            </CardContent>
+        </Card>
+    );
+
+    if (href) {
+        return <Link href={href}>{cardContent}</Link>;
+    }
+
+    return cardContent;
+};
 
 export default function Dashboard({ initialOrders }: DashboardProps) {
   
@@ -54,10 +62,10 @@ export default function Dashboard({ initialOrders }: DashboardProps) {
           </Button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-          <StatCard icon={ClipboardList} value={totalOrders} label="OS" color="text-white" bgColor="bg-teal-700" />
-          <StatCard icon={Users} value={totalCustomers} label="Clientes" color="text-white" bgColor="bg-blue-500" />
-          <StatCard icon={Wrench} value={totalServices} label="Serviços" color="text-white" bgColor="bg-orange-400" />
-          <StatCard icon={Box} value="N/A" label="Produtos" color="text-white" bgColor="bg-red-500" />
+          <StatCard icon={ClipboardList} value={totalOrders} label="OS" color="text-white" bgColor="bg-teal-700" href="/orders" />
+          <StatCard icon={Users} value={totalCustomers} label="Clientes" color="text-white" bgColor="bg-blue-500" href="#" />
+          <StatCard icon={Wrench} value={totalServices} label="Serviços" color="text-white" bgColor="bg-orange-400" href="#" />
+          <StatCard icon={Box} value="N/A" label="Produtos" color="text-white" bgColor="bg-red-500" href="#" />
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
