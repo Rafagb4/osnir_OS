@@ -60,22 +60,22 @@ export default function ServiceOrderPage() {
   };
 
   return (
-    <div className="bg-background min-h-screen">
-       <header className="bg-primary text-primary-foreground p-4 flex justify-between items-center no-print">
+    <div className="bg-gray-100 min-h-screen">
+       <header className="bg-white p-4 flex justify-between items-center no-print border-b border-gray-200">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/">
+          <Button variant="outline" size="icon" asChild>
+            <Link href="/orders">
               <ArrowLeft />
             </Link>
           </Button>
-          <h1 className="text-xl font-bold">Ordem de Serviço</h1>
+          <h1 className="text-xl font-bold text-gray-800">Detalhes da Ordem de Serviço</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={handleShare} className="text-primary-foreground border-primary-foreground/50 hover:bg-primary/80 hover:text-primary-foreground">
+          <Button variant="outline" onClick={handleShare}>
             <Share2 className="mr-2 h-4 w-4" />
             Compartilhar
           </Button>
-          <Button variant="outline" onClick={handlePrint} className="text-primary-foreground border-primary-foreground/50 hover:bg-primary/80 hover:text-primary-foreground">
+          <Button onClick={handlePrint}>
             <Printer className="mr-2 h-4 w-4" />
             Imprimir
           </Button>
@@ -83,7 +83,7 @@ export default function ServiceOrderPage() {
       </header>
 
       <main className="p-4 md:p-8">
-        <Card className="max-w-4xl mx-auto p-4 sm:p-8 print-container">
+        <Card className="max-w-4xl mx-auto p-4 sm:p-8 print-container bg-white">
             <CardHeader className="p-0">
                  {/* Company Header */}
                 <div className="flex justify-between items-start mb-8">

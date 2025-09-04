@@ -46,17 +46,10 @@ export default function AllOrdersPage() {
   };
   
   return (
-    <div className="flex flex-col h-full bg-background">
-       <header className="bg-primary text-primary-foreground p-4 flex justify-between items-center no-print">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/">
-              <ArrowLeft />
-            </Link>
-          </Button>
-          <h1 className="text-xl font-bold">Todas as Ordens de Serviço</h1>
-        </div>
-        <div className="flex items-center gap-2">
+    <div className="flex flex-col h-screen bg-gray-100">
+       <header className="bg-white flex items-center px-6 h-16 border-b border-gray-200">
+          <h1 className="text-xl font-semibold text-gray-800">Ordens de Serviço</h1>
+        <div className="flex items-center gap-2 ml-auto">
           <ScheduleSuggestions orders={orders.filter(o => o.status === 'Aberta')} technicians={technicians} />
           
           <Sheet open={isFormOpen} onOpenChange={setIsFormOpen}>
