@@ -20,7 +20,7 @@ import { useSidebar } from '@/hooks/use-sidebar';
 
 const NavLink = ({ href, icon: Icon, children, onClick }: { href: string; icon: React.ElementType; children: React.ReactNode, onClick?: () => void; }) => {
   const pathname = usePathname();
-  const isActive = pathname === href || (href === "/orders" && pathname.startsWith("/order"));
+  const isActive = pathname === href || (href === "/orders" && pathname.startsWith("/order")) || (href === "/settings" && pathname.startsWith("/settings"));
 
   return (
     <Link href={href} onClick={onClick} className={cn(
@@ -76,7 +76,7 @@ function SidebarContent() {
         <div className="mt-auto">
             <div className="border-t border-gray-200 mt-6"></div>
             <nav className="flex flex-col px-4 py-3 space-y-1">
-                <NavLink href="#" icon={Settings} onClick={close}>Configurações</NavLink>
+                <NavLink href="/settings" icon={Settings} onClick={close}>Configurações</NavLink>
                 <NavLink href="#" icon={Star} onClick={close}>Avalie-nos</NavLink>
                 <NavLink href="#" icon={Share2} onClick={close}>Convide seus amigos</NavLink>
             </nav>

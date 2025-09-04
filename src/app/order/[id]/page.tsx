@@ -1,8 +1,8 @@
 'use client';
 import { useParams } from 'next/navigation';
-import { getServiceOrderById } from '@/lib/data';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import type { ServiceOrder } from '@/lib/types';
+import { getServiceOrderById as getInitialOrderById } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Printer, Share2, ArrowLeft } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
@@ -16,24 +16,36 @@ export default function ServiceOrderPage() {
   const id = params.id as string;
   const [order, setOrder] = useState<ServiceOrder | null>(null);
   const [isClient, setIsClient] = useState(false);
+  
+  const getServiceOrderById = useCallback((orderId: string): ServiceOrder | null => {
+    const savedOrdersRaw = localStorage.getItem('serviceOrders');
+    if (savedOrdersRaw) {
+      const savedOrders = JSON.parse(savedOrdersRaw);
+      const foundOrder = savedOrders.find((o: ServiceOrder) => o.id === orderId);
+      if(foundOrder) return foundOrder;
+    }
+    // Fallback to initial data if not in local storage
+    return getInitialOrderById(orderId) || null;
+  }, []);
+
 
   useEffect(() => {
     setIsClient(true);
     if (id) {
       const foundOrder = getServiceOrderById(id);
-      setOrder(foundOrder || null);
+      setOrder(foundOrder);
     }
-  }, [id]);
+  }, [id, getServiceOrderById]);
 
   if (!isClient) {
-    return <div className="p-8">Carregando...</div>; // Or a skeleton loader
+    return <div className="p-8">Carregando...</div>;
   }
   
   if (!order) {
     return <div className="p-8">Ordem de Serviço não encontrada</div>;
   }
 
-  const assignedTechnician = getServiceOrderById(id)?.technicianId ? { name: 'Wesley/Frank/Wilson' } : null;
+  const assignedTechnician = order.technicianId ? { name: 'Wesley/Frank/Wilson' } : null;
 
   const subtotal = order.items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const total = subtotal - order.discount;

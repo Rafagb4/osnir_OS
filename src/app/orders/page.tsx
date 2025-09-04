@@ -1,14 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import type { ServiceOrder } from '@/lib/types';
+import { useState, useEffect, useCallback } from 'react';
+import type { ServiceOrder, Technician } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Plus, Pencil, FileText, Send } from 'lucide-react';
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import ServiceOrderForm from '@/components/service-order-form';
 import { useToast } from '@/hooks/use-toast';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { getServiceOrders } from '@/lib/data';
+import { getServiceOrders, getTechnicians } from '@/lib/data';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -67,13 +66,44 @@ function ServiceOrderListItem({ order, onToggle, isOpen }: { order: ServiceOrder
   );
 }
 
-
 export default function AllOrdersPage() {
-  const [orders, setOrders] = useState<ServiceOrder[]>(getServiceOrders());
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [orders, setOrders] = useState<ServiceOrder[]>([]);
+  const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [openItemId, setOpenItemId] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
+
+  const loadData = useCallback(() => {
+    const savedOrders = localStorage.getItem('serviceOrders');
+    const savedTechnicians = localStorage.getItem('technicians');
+    if (savedOrders) {
+      setOrders(JSON.parse(savedOrders));
+    } else {
+      setOrders(getServiceOrders());
+    }
+    if (savedTechnicians) {
+      setTechnicians(JSON.parse(savedTechnicians));
+    } else {
+      setTechnicians(getTechnicians());
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+    window.addEventListener('storage', loadData);
+    return () => {
+      window.removeEventListener('storage', loadData);
+    };
+  }, [loadData]);
+
+  const saveData = (newOrders: ServiceOrder[], newTechnicians: Technician[]) => {
+    localStorage.setItem('serviceOrders', JSON.stringify(newOrders));
+    localStorage.setItem('technicians', JSON.stringify(newTechnicians));
+    setOrders(newOrders);
+    setTechnicians(newTechnicians);
+    window.dispatchEvent(new Event('storage'));
+  };
+
 
   const handleAddOrder = (newOrderData: Omit<ServiceOrder, 'id' | 'createdAt' | 'status'>) => {
     const newOrder: ServiceOrder = {
@@ -82,49 +112,45 @@ export default function AllOrdersPage() {
       createdAt: new Date().toISOString(),
       status: 'Aberta',
     };
-    setOrders(prev => [newOrder, ...prev]);
-    setIsFormOpen(false);
+    const updatedOrders = [newOrder, ...orders];
+    saveData(updatedOrders, technicians);
     toast({
       title: 'Sucesso!',
       description: 'Nova ordem de serviço foi criada.',
     });
+    router.push('/orders');
   };
-  
+
   const handleToggle = (id: string) => {
     setOpenItemId(prevId => (prevId === id ? null : id));
   };
-  
+
   return (
     <div className="bg-gray-100 min-h-screen">
       <main className="pb-24">
         {orders.map(order => (
-          <ServiceOrderListItem 
-            key={order.id} 
-            order={order} 
+          <ServiceOrderListItem
+            key={order.id}
+            order={order}
             isOpen={openItemId === order.id}
             onToggle={() => handleToggle(order.id)}
           />
         ))}
         {orders.length === 0 && (
-            <div className="text-center py-16 text-muted-foreground">
-                <p>Nenhuma ordem de serviço encontrada.</p>
-            </div>
+          <div className="text-center py-16 text-muted-foreground">
+            <p>Nenhuma ordem de serviço encontrada.</p>
+          </div>
         )}
       </main>
 
-       <Sheet open={isFormOpen} onOpenChange={setIsFormOpen}>
-            <SheetTrigger asChild>
-                 <button
-                    aria-label="Nova OS"
-                    className="fixed bottom-6 right-6 bg-teal-400 text-black font-mono font-semibold rounded-lg px-5 py-3 flex items-center space-x-2 shadow-lg hover:bg-teal-500 focus:outline-none"
-                    onClick={() => router.push('/orders/new')}
-                >
-                    <span className="text-2xl font-extrabold select-none">+</span>
-                    <span className="select-none">Nova OS</span>
-                </button>
-            </SheetTrigger>
-       </Sheet>
-
+      <button
+        aria-label="Nova OS"
+        className="fixed bottom-6 right-6 bg-teal-400 text-black font-mono font-semibold rounded-lg px-5 py-3 flex items-center space-x-2 shadow-lg hover:bg-teal-500 focus:outline-none"
+        onClick={() => router.push('/orders/new')}
+      >
+        <span className="text-2xl font-extrabold select-none">+</span>
+        <span className="select-none">Nova OS</span>
+      </button>
     </div>
   );
 }

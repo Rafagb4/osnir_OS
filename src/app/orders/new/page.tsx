@@ -1,11 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import type { ServiceOrder } from '@/lib/types';
 import ServiceOrderForm from '@/components/service-order-form';
 import { useToast } from '@/hooks/use-toast';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -16,13 +13,33 @@ export default function NewOrderPage() {
   const router = useRouter();
 
   const handleAddOrder = (newOrderData: Omit<ServiceOrder, 'id' | 'createdAt' | 'status'>) => {
-    // In a real app, you'd save this to a database
-    console.log("New order created:", newOrderData);
-    toast({
-      title: 'Sucesso!',
-      description: 'Nova ordem de serviço foi criada.',
-    });
-    router.push('/');
+    const newOrder: ServiceOrder = {
+      ...newOrderData,
+      id: `OS-${String(Date.now()).slice(-6)}`,
+      createdAt: new Date().toISOString(),
+      status: 'Aberta',
+    };
+    
+    try {
+      const existingOrdersRaw = localStorage.getItem('serviceOrders');
+      const existingOrders = existingOrdersRaw ? JSON.parse(existingOrdersRaw) : [];
+      const updatedOrders = [newOrder, ...existingOrders];
+      localStorage.setItem('serviceOrders', JSON.stringify(updatedOrders));
+      window.dispatchEvent(new Event('storage'));
+
+      toast({
+        title: 'Sucesso!',
+        description: 'Nova ordem de serviço foi criada.',
+      });
+      router.push('/orders');
+    } catch (error) {
+      console.error("Failed to save new order:", error);
+      toast({
+        variant: "destructive",
+        title: "Erro ao Salvar",
+        description: "Não foi possível salvar a nova ordem de serviço.",
+      });
+    }
   };
   
   return (
