@@ -4,7 +4,7 @@ import type { ServiceOrder } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ClipboardList, Users, Wrench, Box, Menu, Plus } from 'lucide-react';
+import { ClipboardList, Users, Wrench, Box, Plus } from 'lucide-react';
 import Link from 'next/link';
 
 type DashboardProps = {

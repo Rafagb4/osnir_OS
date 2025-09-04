@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import Sidebar from '@/components/ui/sidebar';
+import Header from '@/components/ui/header';
 
 export const metadata: Metadata = {
   title: "WG Diesel",
@@ -24,9 +25,12 @@ export default function RootLayout({
       <body className={cn('font-body antialiased', "bg-background")}>
         <div className="flex min-h-screen">
           <Sidebar />
-          <main className="flex-1">
-            {children}
-          </main>
+          <div className="flex-1 flex flex-col">
+            <Header />
+            <main className="flex-1">
+              {children}
+            </main>
+          </div>
         </div>
         <Toaster />
       </body>
