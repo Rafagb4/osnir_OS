@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Edit, Pencil } from "lucide-react";
+import { ArrowLeft, Edit, Pencil, Upload } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
@@ -44,7 +44,7 @@ const InfoGrid = ({ label1, value1, label2, value2 }: { label1: string, value1: 
 const initialCompanyData = {
     name: 'WG Diesel E Direção Hidráulica',
     owners: 'Wesley/Frank/Wilson',
-    logoUrl: 'https://i.imgur.com/J1yJO3s.png',
+    logoUrl: 'https://i.imgur.com/9n8ODyB.png',
     cnpj: '41.142.956/0001-05',
     ie: null,
     phone: null,
@@ -62,37 +62,57 @@ export default function CompanyDataPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [companyData, setCompanyData] = useState(initialCompanyData);
-    const [newLogoUrl, setNewLogoUrl] = useState('');
+    const [logoPreview, setLogoPreview] = useState<string | null>(null);
     const [isClient, setIsClient] = useState(false);
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         setIsClient(true);
         const savedLogo = localStorage.getItem('companyLogoUrl');
-        if (savedLogo) {
-            const logoUrl = JSON.parse(savedLogo);
-            setCompanyData(prev => ({...prev, logoUrl}));
-            setNewLogoUrl(logoUrl);
-        }
+        const logoToUse = savedLogo ? JSON.parse(savedLogo) : initialCompanyData.logoUrl;
+        setCompanyData(prev => ({...prev, logoUrl: logoToUse}));
+        setLogoPreview(logoToUse);
     }, []);
 
-    const handleSaveLogo = () => {
-        try {
-            localStorage.setItem('companyLogoUrl', JSON.stringify(newLogoUrl));
-            setCompanyData(prev => ({...prev, logoUrl: newLogoUrl}));
-            window.dispatchEvent(new Event('storage'));
-            toast({
-                title: 'Sucesso!',
-                description: 'A logo da empresa foi atualizada.',
-            });
-        } catch (error) {
-            console.error('Failed to save logo:', error);
-            toast({
-                variant: 'destructive',
-                title: 'Erro',
-                description: 'Não foi possível salvar a nova logo.',
-            });
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setLogoPreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
         }
-    }
+    };
+
+    const handleSaveLogo = () => {
+        if (logoPreview) {
+            try {
+                localStorage.setItem('companyLogoUrl', JSON.stringify(logoPreview));
+                setCompanyData(prev => ({...prev, logoUrl: logoPreview}));
+                window.dispatchEvent(new Event('storage'));
+                toast({
+                    title: 'Sucesso!',
+                    description: 'A logo da empresa foi atualizada.',
+                });
+            } catch (error) {
+                console.error('Failed to save logo:', error);
+                const errorMessage = error instanceof DOMException && error.name === 'QuotaExceededError'
+                    ? 'A imagem é muito grande. Por favor, escolha uma imagem menor (até 2-4MB).'
+                    : 'Não foi possível salvar a nova logo.';
+                toast({
+                    variant: 'destructive',
+                    title: 'Erro',
+                    description: errorMessage,
+                });
+            }
+        }
+    };
+
+    const handleResetDialog = () => {
+        // Reset preview to the currently saved logo when dialog is closed without saving
+        setLogoPreview(companyData.logoUrl);
+    };
 
     if (!isClient) return null;
 
@@ -114,7 +134,7 @@ export default function CompanyDataPage() {
                             <AvatarImage src={companyData.logoUrl} alt="Logo da empresa" data-ai-hint="company logo" />
                             <AvatarFallback className="text-2xl font-bold">WG</AvatarFallback>
                         </Avatar>
-                        <Dialog>
+                        <Dialog onOpenChange={(open) => !open && handleResetDialog()}>
                             <DialogTrigger asChild>
                                 <Button aria-label="Editar logomarca" size="icon" className="absolute bottom-0 right-0 -mb-2 -mr-2 bg-teal-400 hover:bg-teal-500 rounded-full h-8 w-8 shadow-md">
                                     <Pencil className="text-black h-4 w-4" />
@@ -124,22 +144,28 @@ export default function CompanyDataPage() {
                                 <DialogHeader>
                                     <DialogTitle>Alterar Logomarca</DialogTitle>
                                     <DialogDescription>
-                                        Cole a URL da nova imagem da logomarca. A imagem será atualizada em todo o aplicativo.
+                                        Selecione um novo arquivo de imagem para usar como logomarca.
                                     </DialogDescription>
                                 </DialogHeader>
                                 <div className="grid gap-4 py-4">
-                                    <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="logo-url" className="text-right">
-                                            URL
-                                        </Label>
+                                   <div className="flex flex-col items-center gap-4">
+                                        <Avatar className="w-24 h-24 border">
+                                            {logoPreview && <AvatarImage src={logoPreview} alt="Pré-visualização da logo"/>}
+                                            <AvatarFallback>WG</AvatarFallback>
+                                        </Avatar>
+                                        <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
+                                            <Upload className="mr-2 h-4 w-4" />
+                                            Selecionar Imagem
+                                        </Button>
                                         <Input
-                                            id="logo-url"
-                                            value={newLogoUrl}
-                                            onChange={(e) => setNewLogoUrl(e.target.value)}
-                                            className="col-span-3"
-                                            placeholder="https://exemplo.com/logo.png"
+                                            id="logo-file"
+                                            ref={fileInputRef}
+                                            type="file"
+                                            accept="image/png, image/jpeg, image/gif, image/webp"
+                                            onChange={handleFileChange}
+                                            className="hidden"
                                         />
-                                    </div>
+                                   </div>
                                 </div>
                                 <DialogFooter>
                                     <DialogClose asChild>
@@ -179,4 +205,4 @@ export default function CompanyDataPage() {
             </Button>
         </div>
     );
-}
+    
