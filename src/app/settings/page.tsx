@@ -3,17 +3,26 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Building, Download, Upload, Info } from 'lucide-react';
+import { Building, Download, Upload, Info, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { Card } from '@/components/ui/card';
 
 export default function SettingsPage() {
   const { toast } = useToast();
 
   const handleBackup = () => {
     try {
-      const orders = localStorage.getItem('serviceOrders');
-      const technicians = localStorage.getItem('technicians');
-      
-      if (!orders || !technicians) {
+      const dataToBackup: { [key: string]: any } = {};
+      const keys = ['serviceOrders', 'technicians', 'companyInfo']; // Add other keys as needed
+
+      keys.forEach(key => {
+        const item = localStorage.getItem(key);
+        if (item) {
+          dataToBackup[key] = JSON.parse(item);
+        }
+      });
+
+      if (Object.keys(dataToBackup).length === 0) {
         toast({
           variant: "destructive",
           title: "Nenhum dado encontrado",
@@ -21,14 +30,10 @@ export default function SettingsPage() {
         });
         return;
       }
+      
+      dataToBackup.backupDate = new Date().toISOString();
 
-      const backupData = {
-        serviceOrders: JSON.parse(orders),
-        technicians: JSON.parse(technicians),
-        backupDate: new Date().toISOString(),
-      };
-
-      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(dataToBackup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -69,16 +74,25 @@ export default function SettingsPage() {
         }
         const restoredData = JSON.parse(text);
 
-        if (restoredData.serviceOrders && restoredData.technicians) {
-          localStorage.setItem('serviceOrders', JSON.stringify(restoredData.serviceOrders));
-          localStorage.setItem('technicians', JSON.stringify(restoredData.technicians));
-          window.dispatchEvent(new Event('storage')); // Notifica outras abas/componentes
+        let dataRestored = false;
+        Object.keys(restoredData).forEach(key => {
+           if (key !== 'backupDate') {
+              const itemData = restoredData[key];
+              if (itemData) {
+                localStorage.setItem(key, JSON.stringify(itemData));
+                dataRestored = true;
+              }
+           }
+        });
+
+        if (dataRestored) {
+          window.dispatchEvent(new Event('storage'));
           toast({
             title: "Backup restaurado com sucesso!",
             description: "Os dados do aplicativo foram atualizados.",
           });
         } else {
-          throw new Error("Formato de arquivo de backup inválido.");
+          throw new Error("Nenhum dado válido encontrado no arquivo de backup.");
         }
       } catch (error) {
         console.error("Erro ao restaurar:", error);
@@ -89,7 +103,6 @@ export default function SettingsPage() {
           description: errorMessage,
         });
       } finally {
-        // Reset file input
         event.target.value = '';
       }
     };
@@ -98,56 +111,59 @@ export default function SettingsPage() {
 
 
   return (
-    <div className="bg-white font-sans flex flex-col min-h-screen">
-      <main className="flex-grow px-5 pt-5 pb-20">
-        <section className="mb-7">
-          <h2 className="text-cyan-400 text-sm font-semibold mb-3 select-none">Perfil</h2>
-          <div className="flex items-start space-x-4">
-            <div className="pt-1">
-              <Building className="text-black text-lg" />
-            </div>
-            <div>
-              <p className="font-semibold text-base leading-tight mb-1 cursor-default">Dados da Empresa</p>
-              <p className="text-gray-600 text-sm leading-tight cursor-default">Gerencie as informações da sua empresa, elas serão utilizadas para compor a OS.</p>
-            </div>
-          </div>
-        </section>
+    <div className="bg-gray-100 font-sans flex flex-col min-h-screen">
+      <main className="flex-grow p-4 space-y-6">
+        <Card className="p-4">
+           <h2 className="text-sm font-semibold mb-3 text-primary select-none">Perfil</h2>
+            <Link href="/settings/company" className="flex items-center space-x-4 p-2 -m-2 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition-colors">
+                <div className="p-2 bg-blue-100 rounded-full">
+                    <Building className="text-blue-600" />
+                </div>
+                <div className="flex-grow">
+                <p className="font-semibold text-base leading-tight">Dados da Empresa</p>
+                <p className="text-gray-600 text-sm leading-tight">Gerencie as informações da sua empresa.</p>
+                </div>
+                <ChevronRight className="text-gray-400" />
+            </Link>
+        </Card>
 
-        <section className="mb-7">
-          <h2 className="text-cyan-400 text-sm font-semibold mb-3 select-none">Geral</h2>
-          <div className="flex items-start space-x-4 mb-5 cursor-pointer" onClick={handleBackup}>
-            <div className="pt-1">
-              <Upload className="text-black text-lg" />
+        <Card className="p-4">
+          <h2 className="text-sm font-semibold mb-3 text-primary select-none">Geral</h2>
+          <div className="flex flex-col space-y-4">
+            <div className="flex items-start space-x-4 p-2 -m-2 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition-colors cursor-pointer" onClick={handleBackup}>
+                <div className="p-2 bg-green-100 rounded-full">
+                    <Upload className="text-green-600" />
+                </div>
+                <div>
+                <p className="font-semibold text-base leading-tight">Fazer Backup</p>
+                <p className="text-gray-600 text-sm leading-tight">Salve todos os dados do aplicativo em um arquivo.</p>
+                </div>
             </div>
-            <div>
-              <p className="font-semibold text-base leading-tight mb-1">Fazer Backup</p>
-              <p className="text-gray-600 text-sm leading-tight">Salve os dados do aplicativo um local seguro e recupere quando precisar.</p>
+            <div className="flex items-start space-x-4 p-2 -m-2 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition-colors cursor-pointer" onClick={() => document.getElementById('restoreInput')?.click()}>
+                <div className="p-2 bg-orange-100 rounded-full">
+                    <Download className="text-orange-600" />
+                </div>
+                <div>
+                <p className="font-semibold text-base leading-tight">Restaurar Backup</p>
+                <p className="text-gray-600 text-sm leading-tight">Carregue um arquivo de backup para restaurar os dados.</p>
+                <input type="file" id="restoreInput" accept=".json" className="hidden" onChange={handleRestore} />
+                </div>
             </div>
           </div>
-          <div className="flex items-start space-x-4 cursor-pointer" onClick={() => document.getElementById('restoreInput')?.click()}>
-             <div className="pt-1">
-              <Download className="text-black text-lg" />
-            </div>
-            <div>
-              <p className="font-semibold text-base leading-tight mb-1">Restaurar Backup</p>
-              <p className="text-gray-600 text-sm leading-tight">Para restaurar o backup, selecione o arquivo de backup no seu dispositivo.</p>
-              <input type="file" id="restoreInput" accept=".json" className="hidden" onChange={handleRestore} />
-            </div>
-          </div>
-        </section>
+        </Card>
 
-        <section>
-          <h2 className="text-cyan-400 text-sm font-semibold mb-3 select-none">Sobre</h2>
+        <Card className="p-4">
+          <h2 className="text-sm font-semibold mb-3 text-primary select-none">Sobre</h2>
           <div className="flex items-start space-x-4">
-            <div className="pt-1">
-              <Info className="text-black text-lg" />
+            <div className="p-2 bg-gray-100 rounded-full">
+              <Info className="text-gray-600" />
             </div>
             <div>
-              <p className="font-semibold text-base leading-tight mb-1 cursor-default">Versão do App</p>
-              <p className="text-gray-600 text-sm leading-tight cursor-default">2.19.1130</p>
+              <p className="font-semibold text-base leading-tight">Versão do App</p>
+              <p className="text-gray-600 text-sm leading-tight">2.19.1130</p>
             </div>
           </div>
-        </section>
+        </Card>
       </main>
     </div>
   );

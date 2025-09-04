@@ -3,7 +3,7 @@
 import { useSidebar } from '@/hooks/use-sidebar';
 import { Menu, ArrowLeft } from 'lucide-react';
 import { Button } from './button';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 function getTitle(pathname: string): string {
@@ -11,6 +11,7 @@ function getTitle(pathname: string): string {
     if (pathname.startsWith('/orders/new')) return 'Nova Ordem de Serviço';
     if (pathname.startsWith('/orders')) return 'Ordens de Serviço';
     if (pathname.startsWith('/order/')) return 'Detalhes da Ordem de Serviço';
+    if (pathname.startsWith('/settings/company')) return 'Dados da Empresa';
     if (pathname.startsWith('/settings')) return 'Configurações';
     return 'WG Diesel';
 }
@@ -19,12 +20,24 @@ function getTitle(pathname: string): string {
 export default function Header() {
     const { toggle } = useSidebar();
     const pathname = usePathname();
+    const router = useRouter();
     const title = getTitle(pathname);
-    const isSettingsPage = pathname.startsWith('/settings');
+
+    const handleBack = () => {
+        router.back();
+    }
+
+    // These pages have their own custom header with a back button
+    const hasCustomHeader = pathname.startsWith('/settings/company');
+    if (hasCustomHeader) {
+        return null;
+    }
+    
+    const showBackButton = pathname.startsWith('/settings');
 
     return (
         <header className="bg-blue-600 flex items-center px-4 h-14 text-white shadow-md shrink-0">
-            {isSettingsPage ? (
+            {showBackButton ? (
                  <Button variant="ghost" size="icon" asChild className="text-white hover:bg-blue-700 hover:text-white -ml-2">
                     <Link href="/">
                       <ArrowLeft />
