@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -64,7 +64,7 @@ export default function CompanyDataPage() {
     const [companyData, setCompanyData] = useState(initialCompanyData);
     const [logoPreview, setLogoPreview] = useState<string | null>(null);
     const [isClient, setIsClient] = useState(false);
-    const fileInputRef = React.useRef<HTMLInputElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         setIsClient(true);
@@ -205,4 +205,4 @@ export default function CompanyDataPage() {
             </Button>
         </div>
     );
-    
+}
