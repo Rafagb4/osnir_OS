@@ -77,7 +77,6 @@ function SidebarContent() {
             <div className="border-t border-gray-200 mt-6"></div>
             <nav className="flex flex-col px-4 py-3 space-y-1">
                 <NavLink href="/settings" icon={Settings} onClick={close}>Configurações</NavLink>
-                <NavLink href="#" icon={Star} onClick={close}>Avalie-nos</NavLink>
                 <NavLink href="#" icon={Share2} onClick={close}>Convide seus amigos</NavLink>
             </nav>
         </div>
