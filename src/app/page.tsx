@@ -1,11 +1,10 @@
 import Dashboard from '@/components/dashboard';
-import { getServiceOrders, getTechnicians } from '@/lib/data';
+import { getServiceOrders } from '@/lib/data';
 
 export default function Home() {
   const initialOrders = getServiceOrders();
-  const initialTechnicians = getTechnicians();
 
   return (
-      <Dashboard initialOrders={initialOrders} initialTechnicians={initialTechnicians} />
+      <Dashboard initialOrders={initialOrders} />
   );
 }
