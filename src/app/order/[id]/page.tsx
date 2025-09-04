@@ -162,7 +162,7 @@ export default function ServiceOrderPage() {
                         </TableBody>
                     </Table>
                     <div className="flex justify-end border-t mt-[-1px]">
-                         <div className="grid grid-cols-2 gap-x-4 p-2 font-bold bg-gray-100">
+                         <div className="w-1/3 grid grid-cols-2 gap-x-4 p-2 font-bold bg-gray-100">
                              <span>Total de Serviços</span>
                              <span className="text-right">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                          </div>
