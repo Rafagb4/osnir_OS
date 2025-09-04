@@ -87,9 +87,9 @@ export function MobileSidebar() {
   return (
     <Sheet open={isOpen} onOpenChange={close}>
       <SheetContent side="left" className="p-0 flex flex-col w-72">
-        <SheetHeader className="sr-only">
-          <SheetTitle>Menu</SheetTitle>
-          <SheetDescription>
+        <SheetHeader>
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <SheetDescription className="sr-only">
             Navegação principal do aplicativo
           </SheetDescription>
         </SheetHeader>
