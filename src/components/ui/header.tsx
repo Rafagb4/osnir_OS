@@ -30,18 +30,19 @@ export default function Header() {
     }
 
     // These pages have their own custom header with a back button
-    const hasCustomHeader = pathname.startsWith('/settings/company') || (pathname.startsWith('/order/') && pathname.endsWith('/edit'));
+    const hasCustomHeader = pathname.startsWith('/settings/company') || (pathname.startsWith('/order/') && pathname.endsWith('/edit')) || pathname.startsWith('/order/OS-');
+
     if (hasCustomHeader) {
         return null;
     }
     
-    const showBackButton = pathname.startsWith('/settings');
+    const showBackButton = pathname.startsWith('/settings') || pathname.startsWith('/orders/new');
 
     return (
         <header className="bg-blue-600 flex items-center px-4 h-14 text-white shadow-md shrink-0">
             {showBackButton ? (
                  <Button variant="ghost" size="icon" asChild className="text-white hover:bg-blue-700 hover:text-white -ml-2">
-                    <Link href="/">
+                    <Link href="/orders">
                       <ArrowLeft />
                     </Link>
                   </Button>

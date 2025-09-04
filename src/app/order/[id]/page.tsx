@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import type { ServiceOrder } from '@/lib/types';
 import { getServiceOrderById as getInitialOrderById } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { Printer, Share2, ArrowLeft } from 'lucide-react';
+import { Printer, Share2, ArrowLeft, Edit } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -20,48 +20,46 @@ export default function ServiceOrderPage() {
   const [logoUrl, setLogoUrl] = useState(defaultLogo);
   const [isClient, setIsClient] = useState(false);
   
-  const getServiceOrderById = useCallback((orderId: string): ServiceOrder | null => {
-    const savedOrdersRaw = localStorage.getItem('serviceOrders');
-    if (savedOrdersRaw) {
-      const savedOrders = JSON.parse(savedOrdersRaw);
-      const foundOrder = savedOrders.find((o: ServiceOrder) => o.id === orderId);
-      if(foundOrder) return foundOrder;
+  const loadData = useCallback(() => {
+    if (id) {
+      const savedOrdersRaw = localStorage.getItem('serviceOrders');
+      if (savedOrdersRaw) {
+        const savedOrders = JSON.parse(savedOrdersRaw) as ServiceOrder[];
+        const foundOrder = savedOrders.find(o => o.id === id);
+        if (foundOrder) {
+          setOrder(foundOrder);
+        } else {
+           setOrder(getInitialOrderById(id) || null);
+        }
+      } else {
+         setOrder(getInitialOrderById(id) || null);
+      }
     }
-    // Fallback to initial data if not in local storage
-    return getInitialOrderById(orderId) || null;
-  }, []);
+    
+    const companyDataRaw = localStorage.getItem('companyData');
+    if (companyDataRaw) {
+        const companyData = JSON.parse(companyDataRaw);
+        if (companyData.logoUrl) {
+            setLogoUrl(companyData.logoUrl);
+        } else {
+            setLogoUrl(defaultLogo);
+        }
+    } else {
+        setLogoUrl(defaultLogo);
+    }
+  }, [id]);
 
 
   useEffect(() => {
     setIsClient(true);
-    if (id) {
-      const foundOrder = getServiceOrderById(id);
-      setOrder(foundOrder);
-    }
-    const savedLogo = localStorage.getItem('companyData');
-    if (savedLogo) {
-      const companyData = JSON.parse(savedLogo);
-      if (companyData.logoUrl) {
-          setLogoUrl(companyData.logoUrl);
-      }
-    }
+    loadData();
 
-    const handleStorageChange = () => {
-        const savedLogo = localStorage.getItem('companyData');
-        if (savedLogo) {
-            const companyData = JSON.parse(savedLogo);
-            if (companyData.logoUrl) {
-                setLogoUrl(companyData.logoUrl);
-            }
-        }
-    }
-
-    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('storage', loadData);
 
     return () => {
-        window.removeEventListener('storage', handleStorageChange);
+        window.removeEventListener('storage', loadData);
     }
-  }, [id, getServiceOrderById]);
+  }, [id, loadData]);
 
   if (!isClient) {
     return <div className="p-8">Carregando...</div>;
@@ -74,7 +72,7 @@ export default function ServiceOrderPage() {
   const assignedTechnician = order.technicianId ? { name: 'Wesley/Frank/Wilson' } : null;
 
   const subtotal = order.items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const total = subtotal - order.discount;
+  const total = subtotal - (order.discount || 0);
 
   const handlePrint = () => {
     window.print();
@@ -96,15 +94,22 @@ export default function ServiceOrderPage() {
 
   return (
     <div className="bg-gray-100 min-h-screen">
-       <div className="p-4 flex justify-between items-center no-print">
+       <header className="p-4 flex justify-between items-center no-print">
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" asChild>
             <Link href="/orders">
               <ArrowLeft />
             </Link>
           </Button>
+          <h1 className="text-xl font-semibold text-gray-800">Detalhes da OS</h1>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="outline" asChild>
+             <Link href={`/order/${order.id}/edit`}>
+                <Edit className="mr-2 h-4 w-4" />
+                Editar
+             </Link>
+          </Button>
           <Button variant="outline" onClick={handleShare}>
             <Share2 className="mr-2 h-4 w-4" />
             Compartilhar
@@ -114,7 +119,7 @@ export default function ServiceOrderPage() {
             Imprimir
           </Button>
         </div>
-      </div>
+      </header>
 
       <main className="p-4 md:p-8">
         <Card className="max-w-4xl mx-auto p-4 sm:p-8 print-container bg-white">
@@ -172,7 +177,7 @@ export default function ServiceOrderPage() {
                             </tr>
                             <tr>
                               <td className="font-bold py-1 border-t text-red-600">Descontos</td>
-                              <td className="text-right py-1 border-t text-red-600">{order.discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                              <td className="text-right py-1 border-t text-red-600">{(order.discount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                             </tr>
                              <tr>
                               <td className="font-bold pt-1 border-t">Total</td>
