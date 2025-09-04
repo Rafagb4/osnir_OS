@@ -11,10 +11,13 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import Image from 'next/image';
 import Link from 'next/link';
 
+const defaultLogo = 'https://i.imgur.com/J1yJO3s.png';
+
 export default function ServiceOrderPage() {
   const params = useParams();
   const id = params.id as string;
   const [order, setOrder] = useState<ServiceOrder | null>(null);
+  const [logoUrl, setLogoUrl] = useState(defaultLogo);
   const [isClient, setIsClient] = useState(false);
   
   const getServiceOrderById = useCallback((orderId: string): ServiceOrder | null => {
@@ -34,6 +37,10 @@ export default function ServiceOrderPage() {
     if (id) {
       const foundOrder = getServiceOrderById(id);
       setOrder(foundOrder);
+    }
+    const savedLogoUrl = localStorage.getItem('companyLogoUrl');
+    if (savedLogoUrl) {
+      setLogoUrl(JSON.parse(savedLogoUrl));
     }
   }, [id, getServiceOrderById]);
 
@@ -96,7 +103,7 @@ export default function ServiceOrderPage() {
                  {/* Company Header */}
                 <div className="flex justify-between items-start mb-8">
                     <div className="flex items-center gap-4">
-                        <Image src="https://i.imgur.com/J1yJO3s.png" alt="WG Diesel Logo" width={100} height={100} data-ai-hint="mechanic mascot logo"/>
+                        <Image src={logoUrl} alt="WG Diesel Logo" width={100} height={100} data-ai-hint="mechanic mascot logo"/>
                         <div>
                             <h2 className="text-2xl font-bold text-gray-800">WG Diesel E Direção Hidráulica</h2>
                             <p className="text-sm text-muted-foreground">Wesley/Frank/Wilson</p>

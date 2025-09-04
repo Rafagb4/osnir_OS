@@ -15,6 +15,7 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { useSidebar } from '@/hooks/use-sidebar';
+import { useState, useEffect } from 'react';
 
 const NavLink = ({ href, icon: Icon, children, onClick }: { href: string; icon: React.ElementType; children: React.ReactNode, onClick?: () => void; }) => {
   const pathname = usePathname();
@@ -31,19 +32,40 @@ const NavLink = ({ href, icon: Icon, children, onClick }: { href: string; icon: 
   );
 };
 
+const defaultLogo = 'https://i.imgur.com/J1yJO3s.png';
 
 function SidebarContent() {
   const { close } = useSidebar();
+  const [logoUrl, setLogoUrl] = useState(defaultLogo);
+
+  useEffect(() => {
+    const updateLogo = () => {
+      const savedLogo = localStorage.getItem('companyLogoUrl');
+      if (savedLogo) {
+        setLogoUrl(JSON.parse(savedLogo));
+      } else {
+        setLogoUrl(defaultLogo);
+      }
+    };
+
+    updateLogo();
+
+    window.addEventListener('storage', updateLogo);
+    return () => {
+      window.removeEventListener('storage', updateLogo);
+    };
+  }, []);
+
   return (
     <>
       <div className="bg-[#0D6EFD] relative flex flex-col items-center justify-center py-6 px-4">
         <Image
           alt="Logo WG Diesel"
-          className="w-20 h-20 object-contain z-10"
+          className="w-20 h-20 object-contain z-10 rounded-full"
           height="80"
-          src="https://i.imgur.com/J1yJO3s.png"
+          src={logoUrl}
           width="80"
-          data-ai-hint="mechanic mascot logo"
+          data-ai-hint="company logo"
         />
         <h1 className="text-white font-semibold text-lg mt-3 z-10">
           WG Diesel E Direção

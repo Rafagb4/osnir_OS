@@ -1,5 +1,5 @@
 'use client';
-
+import { useState, useEffect } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -7,7 +7,19 @@ import { ArrowLeft, Edit, Pencil } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
-
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+  DialogClose
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from '@/hooks/use-toast';
 
 const InfoRow = ({ label, value }: { label: string; value: string | null }) => (
     <div>
@@ -29,26 +41,60 @@ const InfoGrid = ({ label1, value1, label2, value2 }: { label1: string, value1: 
     </div>
 );
 
+const initialCompanyData = {
+    name: 'WG Diesel E Direção Hidráulica',
+    owners: 'Wesley/Frank/Wilson',
+    logoUrl: 'https://i.imgur.com/J1yJO3s.png',
+    cnpj: '41.142.956/0001-05',
+    ie: null,
+    phone: null,
+    mobile: '(35) 98854-1060',
+    email: 'wesleyasw@hotmail.com',
+    website: null,
+    cep: '37.026-430',
+    neighborhood: 'Jd Andere',
+    address: 'Vereador Pedro Júlio, 30',
+    city: 'Varginha',
+    state: 'MG',
+};
+
 export default function CompanyDataPage() {
     const router = useRouter();
+    const { toast } = useToast();
+    const [companyData, setCompanyData] = useState(initialCompanyData);
+    const [newLogoUrl, setNewLogoUrl] = useState('');
+    const [isClient, setIsClient] = useState(false);
 
-    // Mock data, will be replaced with dynamic data later
-    const companyData = {
-        name: 'WG Diesel E Direção Hidráulica',
-        owners: 'Wesley/Frank/Wilson',
-        logoUrl: 'https://i.imgur.com/J1yJO3s.png',
-        cnpj: '41.142.956/0001-05',
-        ie: null,
-        phone: null,
-        mobile: '(35) 98854-1060',
-        email: 'wesleyasw@hotmail.com',
-        website: null,
-        cep: '37.026-430',
-        neighborhood: 'Jd Andere',
-        address: 'Vereador Pedro Júlio, 30',
-        city: 'Varginha',
-        state: 'MG',
-    };
+    useEffect(() => {
+        setIsClient(true);
+        const savedLogo = localStorage.getItem('companyLogoUrl');
+        if (savedLogo) {
+            const logoUrl = JSON.parse(savedLogo);
+            setCompanyData(prev => ({...prev, logoUrl}));
+            setNewLogoUrl(logoUrl);
+        }
+    }, []);
+
+    const handleSaveLogo = () => {
+        try {
+            localStorage.setItem('companyLogoUrl', JSON.stringify(newLogoUrl));
+            setCompanyData(prev => ({...prev, logoUrl: newLogoUrl}));
+            window.dispatchEvent(new Event('storage'));
+            toast({
+                title: 'Sucesso!',
+                description: 'A logo da empresa foi atualizada.',
+            });
+        } catch (error) {
+            console.error('Failed to save logo:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Erro',
+                description: 'Não foi possível salvar a nova logo.',
+            });
+        }
+    }
+
+    if (!isClient) return null;
 
     return (
         <div className="bg-white font-sans text-gray-800 flex flex-col min-h-screen">
@@ -68,9 +114,43 @@ export default function CompanyDataPage() {
                             <AvatarImage src={companyData.logoUrl} alt="Logo da empresa" data-ai-hint="company logo" />
                             <AvatarFallback className="text-2xl font-bold">WG</AvatarFallback>
                         </Avatar>
-                        <Button aria-label="Editar logomarca" size="icon" className="absolute bottom-0 right-0 -mb-2 -mr-2 bg-teal-400 hover:bg-teal-500 rounded-full h-8 w-8 shadow-md">
-                            <Pencil className="text-black h-4 w-4" />
-                        </Button>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button aria-label="Editar logomarca" size="icon" className="absolute bottom-0 right-0 -mb-2 -mr-2 bg-teal-400 hover:bg-teal-500 rounded-full h-8 w-8 shadow-md">
+                                    <Pencil className="text-black h-4 w-4" />
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Alterar Logomarca</DialogTitle>
+                                    <DialogDescription>
+                                        Cole a URL da nova imagem da logomarca. A imagem será atualizada em todo o aplicativo.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="grid gap-4 py-4">
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="logo-url" className="text-right">
+                                            URL
+                                        </Label>
+                                        <Input
+                                            id="logo-url"
+                                            value={newLogoUrl}
+                                            onChange={(e) => setNewLogoUrl(e.target.value)}
+                                            className="col-span-3"
+                                            placeholder="https://exemplo.com/logo.png"
+                                        />
+                                    </div>
+                                </div>
+                                <DialogFooter>
+                                    <DialogClose asChild>
+                                        <Button type="button" variant="secondary">Cancelar</Button>
+                                    </DialogClose>
+                                    <DialogClose asChild>
+                                        <Button onClick={handleSaveLogo}>Salvar</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
                     </div>
                     <p className="text-gray-600 text-xs mt-2">Logomarca</p>
                 </section>
