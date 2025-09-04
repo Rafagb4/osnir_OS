@@ -44,9 +44,8 @@ export default function Dashboard({ initialOrders }: DashboardProps) {
 
   return (
     <div className="bg-gray-100 min-h-screen">
-      <header className="bg-white flex items-center px-6 h-16 border-b border-gray-200">
-        <h1 className="font-semibold text-xl leading-none text-gray-800">Home</h1>
-         <div className="ml-auto">
+      <main className="p-6">
+         <div className="flex justify-end mb-4">
           <Button asChild>
             <Link href="/orders/new">
                 <Plus className='mr-2 h-4 w-4'/>
@@ -54,9 +53,6 @@ export default function Dashboard({ initialOrders }: DashboardProps) {
             </Link>
           </Button>
         </div>
-      </header>
-
-      <main className="p-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
           <StatCard icon={ClipboardList} value={totalOrders} label="OS" color="text-white" bgColor="bg-teal-700" />
           <StatCard icon={Users} value={totalCustomers} label="Clientes" color="text-white" bgColor="bg-blue-500" />

@@ -1,8 +1,8 @@
 'use client';
 import { useParams } from 'next/navigation';
-import { getServiceOrderById, getTechnicians } from '@/lib/data';
+import { getServiceOrderById } from '@/lib/data';
 import { useEffect, useState } from 'react';
-import type { ServiceOrder, Technician } from '@/lib/types';
+import type { ServiceOrder } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Printer, Share2, ArrowLeft } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
@@ -15,7 +15,6 @@ export default function ServiceOrderPage() {
   const params = useParams();
   const id = params.id as string;
   const [order, setOrder] = useState<ServiceOrder | null>(null);
-  const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -23,8 +22,6 @@ export default function ServiceOrderPage() {
     if (id) {
       const foundOrder = getServiceOrderById(id);
       setOrder(foundOrder || null);
-      const allTechnicians = getTechnicians();
-      setTechnicians(allTechnicians);
     }
   }, [id]);
 
@@ -36,7 +33,7 @@ export default function ServiceOrderPage() {
     return <div className="p-8">Ordem de Serviço não encontrada</div>;
   }
 
-  const assignedTechnician = technicians.find(t => t.id === order.technicianId);
+  const assignedTechnician = getServiceOrderById(id)?.technicianId ? { name: 'Wesley/Frank/Wilson' } : null;
 
   const subtotal = order.items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const total = subtotal - order.discount;
@@ -61,14 +58,13 @@ export default function ServiceOrderPage() {
 
   return (
     <div className="bg-gray-100 min-h-screen">
-       <header className="bg-white p-4 flex justify-between items-center no-print border-b border-gray-200">
-        <div className="flex items-center gap-4">
+       <div className="p-4 flex justify-between items-center no-print">
+        <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" asChild>
             <Link href="/orders">
               <ArrowLeft />
             </Link>
           </Button>
-          <h1 className="text-xl font-bold text-gray-800">Detalhes da Ordem de Serviço</h1>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={handleShare}>
@@ -80,7 +76,7 @@ export default function ServiceOrderPage() {
             Imprimir
           </Button>
         </div>
-      </header>
+      </div>
 
       <main className="p-4 md:p-8">
         <Card className="max-w-4xl mx-auto p-4 sm:p-8 print-container bg-white">

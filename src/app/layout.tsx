@@ -23,14 +23,12 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased', "bg-background")}>
-        <div className="flex min-h-screen">
+        <div className="flex flex-col min-h-screen">
           <MobileSidebar />
-          <div className="flex-1 flex flex-col">
-            <Header />
-            <main className="flex-1">
-              {children}
-            </main>
-          </div>
+          <Header />
+          <main className="flex-1 overflow-y-auto">
+            {children}
+          </main>
         </div>
         <Toaster />
       </body>

@@ -1,25 +1,79 @@
 'use client';
 
 import { useState } from 'react';
-import type { ServiceOrder, Technician, ServiceOrderStatus } from '@/lib/types';
+import type { ServiceOrder } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import ServiceOrderCard from '@/components/service-order-card';
+import { Plus, Pencil, FileText, Send } from 'lucide-react';
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import ServiceOrderForm from '@/components/service-order-form';
-import ScheduleSuggestions from '@/components/schedule-suggestions';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { getServiceOrders, getTechnicians } from '@/lib/data';
+import { getServiceOrders } from '@/lib/data';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
-const STATUSES: ServiceOrderStatus[] = ['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado'];
+function ServiceOrderListItem({ order, onToggle, isOpen }: { order: ServiceOrder; onToggle: () => void; isOpen: boolean; }) {
+  const router = useRouter();
+  const total = order.items.reduce((acc, item) => acc + item.price * item.quantity, 0) - order.discount;
+
+  const handlePrint = () => {
+     router.push(`/order/${order.id}`);
+     setTimeout(() => window.print(), 500); // Give page time to load
+  };
+  
+  const handleShare = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: `Ordem de Serviço #${order.id}`,
+        text: `Veja os detalhes da Ordem de Serviço #${order.id}`,
+        url: `${window.location.origin}/order/${order.id}`,
+      })
+        .catch((error) => console.log('Error sharing', error));
+    } else {
+      alert('A função de compartilhamento não é suportada neste navegador.');
+    }
+  };
+
+  return (
+    <section className="border-b border-gray-200 px-4 py-3 cursor-pointer select-text" onClick={onToggle}>
+      <div className="flex justify-between mb-1">
+        <p className="font-semibold text-gray-600">{order.customerName}</p>
+        <p className="text-gray-500 text-sm">{new Date(order.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
+      </div>
+      <div className="flex justify-between mb-1">
+        <p className="font-bold">#{order.id}</p>
+        <p className="font-bold">{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+      </div>
+      <div className="flex justify-between mb-3">
+        <p className="text-gray-500">Status</p>
+        <p className="font-bold">{order.status}</p>
+      </div>
+      {isOpen && (
+        <div className="flex justify-center space-x-8 action-buttons">
+          <Button aria-label="Editar" className="bg-blue-600 rounded-md p-3 text-white shadow-md hover:bg-blue-700" size="icon" asChild>
+            <Link href={`/order/${order.id}`}>
+                <Pencil className="text-lg" />
+            </Link>
+          </Button>
+          <Button aria-label="PDF" className="bg-blue-600 rounded-md p-3 text-white shadow-md hover:bg-blue-700" size="icon" onClick={() => router.push(`/order/${order.id}`)}>
+             <FileText className="text-lg" />
+          </Button>
+          <Button aria-label="Enviar" className="bg-blue-600 rounded-md p-3 text-white shadow-md hover:bg-blue-700" size="icon" onClick={handleShare}>
+            <Send className="text-lg" />
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 
 export default function AllOrdersPage() {
   const [orders, setOrders] = useState<ServiceOrder[]>(getServiceOrders());
-  const [technicians] = useState<Technician[]>(getTechnicians());
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [openItemId, setOpenItemId] = useState<string | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleAddOrder = (newOrderData: Omit<ServiceOrder, 'id' | 'createdAt' | 'status'>) => {
     const newOrder: ServiceOrder = {
@@ -35,72 +89,42 @@ export default function AllOrdersPage() {
       description: 'Nova ordem de serviço foi criada.',
     });
   };
-
-  const handleUpdateOrder = (updatedOrder: ServiceOrder) => {
-    setOrders(prev => prev.map(o => o.id === updatedOrder.id ? updatedOrder : o));
-    toast({
-      title: 'Ordem Atualizada',
-      description: `Ordem de serviço ${updatedOrder.id} foi atualizada.`,
-    });
+  
+  const handleToggle = (id: string) => {
+    setOpenItemId(prevId => (prevId === id ? null : id));
   };
   
   return (
-    <div className="flex flex-col h-screen bg-gray-100">
-       <header className="bg-white flex items-center px-6 h-16 border-b border-gray-200 shrink-0">
-          <h1 className="text-xl font-semibold text-gray-800">Ordens de Serviço</h1>
-        <div className="flex items-center gap-2 ml-auto">
-          <ScheduleSuggestions orders={orders.filter(o => o.status === 'Aberta')} technicians={technicians} />
-          
-          <Sheet open={isFormOpen} onOpenChange={setIsFormOpen}>
-            <SheetTrigger asChild>
-              <Button>
-                <PlusCircle />
-                <span>Nova Ordem</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent className="sm:max-w-2xl w-full">
-              <SheetHeader>
-                <SheetTitle className="font-headline">Criar Ordem de Serviço</SheetTitle>
-                <SheetDescription>
-                  Preencha os detalhes para criar uma nova ordem de serviço.
-                </SheetDescription>
-              </SheetHeader>
-              <ScrollArea className="h-[calc(100vh-8rem)]">
-                <div className="pr-6">
-                 <ServiceOrderForm onSubmit={handleAddOrder} />
-                </div>
-              </ScrollArea>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </header>
-
-      <main className="flex-1 overflow-y-auto p-4 md:p-6">
-        <Tabs defaultValue="Aberta" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 mb-4">
-            {STATUSES.map(status => (
-              <TabsTrigger key={status} value={status}>{status}</TabsTrigger>
-            ))}
-          </TabsList>
-
-          {STATUSES.map(status => (
-            <TabsContent key={status} value={status}>
-              <div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {orders
-                  .filter(o => o.status === status)
-                  .map(order => (
-                    <ServiceOrderCard key={order.id} order={order} technicians={technicians} onUpdateOrder={handleUpdateOrder} />
-                  ))}
-              </div>
-              {orders.filter(o => o.status === status).length === 0 && (
-                 <div className="text-center py-16 text-muted-foreground">
-                    <p>Nenhuma ordem de serviço {status.toLowerCase()} encontrada.</p>
-                 </div>
-              )}
-            </TabsContent>
-          ))}
-        </Tabs>
+    <div className="bg-gray-100 min-h-screen">
+      <main className="pb-24">
+        {orders.map(order => (
+          <ServiceOrderListItem 
+            key={order.id} 
+            order={order} 
+            isOpen={openItemId === order.id}
+            onToggle={() => handleToggle(order.id)}
+          />
+        ))}
+        {orders.length === 0 && (
+            <div className="text-center py-16 text-muted-foreground">
+                <p>Nenhuma ordem de serviço encontrada.</p>
+            </div>
+        )}
       </main>
+
+       <Sheet open={isFormOpen} onOpenChange={setIsFormOpen}>
+            <SheetTrigger asChild>
+                 <button
+                    aria-label="Nova OS"
+                    className="fixed bottom-6 right-6 bg-teal-400 text-black font-mono font-semibold rounded-lg px-5 py-3 flex items-center space-x-2 shadow-lg hover:bg-teal-500 focus:outline-none"
+                    onClick={() => router.push('/orders/new')}
+                >
+                    <span className="text-2xl font-extrabold select-none">+</span>
+                    <span className="select-none">Nova OS</span>
+                </button>
+            </SheetTrigger>
+       </Sheet>
+
     </div>
   );
 }
