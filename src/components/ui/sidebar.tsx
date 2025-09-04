@@ -38,12 +38,12 @@ function SidebarContent() {
     <>
       <div className="bg-[#0D6EFD] relative flex flex-col items-center justify-center py-6 px-4">
         <Image
-          alt="Logo WG Diesel E Direção"
-          className="rounded-full w-20 h-20 object-cover z-10"
+          alt="Logo WG Diesel"
+          className="w-20 h-20 object-contain z-10"
           height="80"
-          src="https://i.imgur.com/vXXLqvE.png"
+          src="https://i.imgur.com/9n8ODyB.png"
           width="80"
-          data-ai-hint="mechanic logo"
+          data-ai-hint="mechanic mascot logo"
         />
         <h1 className="text-white font-semibold text-lg mt-3 z-10">
           WG Diesel E Direção
