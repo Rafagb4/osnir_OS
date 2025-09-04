@@ -1,5 +1,11 @@
-export type ServiceOrderStatus = 'Open' | 'Scheduled' | 'In Progress' | 'Completed';
+export type ServiceOrderStatus = 'Open' | 'Scheduled' | 'In Progress' | 'Completed' | 'Finalizado';
 export type ServiceOrderUrgency = 'High' | 'Medium' | 'Low';
+
+export type ServiceOrderItem = {
+  description: string;
+  quantity: number;
+  price: number;
+};
 
 export type ServiceOrder = {
   id: string;
@@ -7,12 +13,16 @@ export type ServiceOrder = {
   customerPhone: string;
   serviceType: string;
   location: string;
-  description: string;
+  description: string; // Laudo Tecnico
   urgency: ServiceOrderUrgency;
   status: ServiceOrderStatus;
   technicianId?: string;
   scheduledTime?: string;
   createdAt: string;
+  equipments: string;
+  items: ServiceOrderItem[];
+  discount: number;
+  notes: string; // Garantia / OBS
 };
 
 export type Technician = {

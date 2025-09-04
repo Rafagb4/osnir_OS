@@ -10,17 +10,17 @@ import {
   Clock,
   User,
   MapPin,
-  Phone,
-  Settings
+  Settings,
+  Printer,
+  ChevronRight
 } from 'lucide-react';
 import type { ServiceOrder, Technician, ServiceOrderUrgency, ServiceOrderStatus } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Separator } from '@/components/ui/separator';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 type ServiceOrderCardProps = {
   order: ServiceOrder;
@@ -45,9 +45,17 @@ const statusIcons: Record<ServiceOrderStatus, React.ReactNode> = {
   Scheduled: <Calendar className="text-yellow-500" />,
   'In Progress': <Clock className="text-orange-500" />,
   Completed: <CheckCircle2 className="text-green-500" />,
+  Finalizado: <CheckCircle2 className="text-green-700" />,
 };
 
+
 export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: ServiceOrderCardProps) {
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+
   const handleAssignTechnician = (technicianId: string) => {
     onUpdateOrder({ ...order, technicianId, status: 'Scheduled' });
   };
@@ -56,20 +64,11 @@ export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: 
 
   return (
     <Card className="flex flex-col hover:shadow-lg transition-shadow duration-300">
-      <style>{`
-        @keyframes spin-slow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .animate-spin-slow {
-            animation: spin-slow 3s linear infinite;
-        }
-      `}</style>
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
                 <CardTitle className="font-headline text-lg">{order.customerName}</CardTitle>
-                <CardDescription>{order.id}</CardDescription>
+                <CardDescription>OS #{order.id}</CardDescription>
             </div>
             <Badge variant="outline" className={`flex items-center gap-2 ${urgencyColors[order.urgency]}`}>
               {urgencyIcons[order.urgency]}
@@ -87,7 +86,7 @@ export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: 
           <span>{order.location}</span>
         </div>
         <div className="flex items-center gap-2 text-sm">
-            {order.status === 'In Progress' ? <Clock className="text-orange-500 animate-spin-slow" /> : statusIcons[order.status]}
+            {isClient && order.status === 'In Progress' ? <Clock className="text-orange-500 animate-spin" style={{animationDuration: '3s'}} /> : statusIcons[order.status]}
             <span className="font-medium">{order.status}</span>
         </div>
         {assignedTechnician && (
@@ -98,36 +97,11 @@ export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: 
         )}
       </CardContent>
       <CardFooter className="flex justify-end gap-2">
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline" size="sm">Details</Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="font-headline">Order Details: {order.id}</DialogTitle>
-              <DialogDescription>
-                Full information for service order.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="flex items-center gap-2"><User size={16}/> <strong>{order.customerName}</strong></div>
-              <div className="flex items-center gap-2"><Phone size={16}/> <a href={`tel:${order.customerPhone}`} className="text-primary hover:underline">{order.customerPhone}</a></div>
-              <div className="flex items-center gap-2"><MapPin size={16}/> {order.location}</div>
-              <Separator />
-              <div className="flex items-center gap-2"><Settings size={16}/> {order.serviceType}</div>
-              <p className="text-sm text-muted-foreground bg-muted p-3 rounded-md">{order.description}</p>
-              <div className="flex items-center gap-2">
-                {urgencyIcons[order.urgency]} Urgency: <span className="font-bold">{order.urgency}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {statusIcons[order.status]} Status: <span className="font-bold">{order.status}</span>
-              </div>
-              {assignedTechnician && (
-                <div className="flex items-center gap-2"><User size={16} className="text-primary"/> Assigned to: <span className="font-bold text-primary">{assignedTechnician.name}</span></div>
-              )}
-            </div>
-          </DialogContent>
-        </Dialog>
+        <Button variant="outline" size="sm" asChild>
+          <Link href={`/order/${order.id}`}>
+            Details <ChevronRight className="ml-2 h-4 w-4" />
+          </Link>
+        </Button>
         
         {order.status === 'Open' && (
           <DropdownMenu>

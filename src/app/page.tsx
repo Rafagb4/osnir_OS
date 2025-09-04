@@ -5,5 +5,7 @@ export default function Home() {
   const initialOrders = getServiceOrders();
   const initialTechnicians = getTechnicians();
 
-  return <Dashboard initialOrders={initialOrders} initialTechnicians={initialTechnicians} />;
+  return (
+      <Dashboard initialOrders={initialOrders} initialTechnicians={initialTechnicians} />
+  );
 }

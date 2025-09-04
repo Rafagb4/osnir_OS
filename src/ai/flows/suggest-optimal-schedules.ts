@@ -1,4 +1,4 @@
-// use server'
+'use server'
 
 /**
  * @fileOverview AI agent that suggests optimal schedules for service orders, considering technician availability, skills, and location.
@@ -36,7 +36,7 @@ const SuggestOptimalSchedulesOutputSchema = z.array(
   z.object({
     orderId: z.string().describe('The ID of the service order.'),
     technicianId: z.string().describe('The ID of the assigned technician.'),
-    startTime: z.string().describe('The suggested start time for the service order.'),
+    startTime: z.string().describe('The suggested start time for the service order in ISO 8601 format.'),
     notes: z.string().optional().describe('Any notes or considerations for this schedule.'),
   })
 ).describe('A list of suggested schedules, mapping service orders to technicians and start times.');
@@ -52,6 +52,8 @@ const prompt = ai.definePrompt({
   output: {schema: SuggestOptimalSchedulesOutputSchema},
   prompt: `You are an AI assistant that suggests optimal schedules for service orders, considering technician availability, skills, and location.
 
+  Today's date is ${new Date().toISOString()}.
+
   Given the following service orders:
   {{#each serviceOrders}}
   - Order ID: {{this.orderId}}, Service Type: {{this.serviceType}}, Location: {{this.location}}, Urgency: {{this.urgency}}, Description: {{this.description}}
@@ -59,15 +61,15 @@ const prompt = ai.definePrompt({
 
   And the following technicians:
   {{#each technicians}}
-  - Technician ID: {{this.technicianId}}, Availability: {{this.availability}}, Skills: {{this.skills}}, Location: {{this.location}}
+  - Technician ID: {{this.technicianId}}, Availability: {{this.availability}}, Skills: {{#each this.skills}}{{this}}, {{/each}}, Location: {{this.location}}
   {{/each}}
 
-  Suggest an optimal schedule by assigning technicians to service orders, considering their availability, skills, and location to minimize response times and maximize efficiency.  Include a short note if there are any special considerations.
+  Suggest an optimal schedule by assigning technicians to service orders, considering their availability, skills, and location to minimize response times and maximize efficiency. Schedule for today or the next available day. Include a short note if there are any special considerations.
 
   Return a JSON array of objects, where each object represents a suggested schedule with the following fields:
   - orderId: The ID of the service order.
   - technicianId: The ID of the assigned technician.
-  - startTime: The suggested start time for the service order.
+  - startTime: The suggested start time for the service order in ISO 8601 format.
   - notes: Any notes or considerations for this schedule.
   `, 
 });

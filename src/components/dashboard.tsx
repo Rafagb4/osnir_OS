@@ -3,20 +3,21 @@
 import { useState } from 'react';
 import type { ServiceOrder, Technician, ServiceOrderStatus } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Lightbulb, PlusCircle } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ServiceOrderCard from './service-order-card';
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import ServiceOrderForm from './service-order-form';
 import ScheduleSuggestions from './schedule-suggestions';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from './ui/scroll-area';
 
 type DashboardProps = {
   initialOrders: ServiceOrder[];
   initialTechnicians: Technician[];
 };
 
-const STATUSES: ServiceOrderStatus[] = ['Open', 'Scheduled', 'In Progress', 'Completed'];
+const STATUSES: ServiceOrderStatus[] = ['Open', 'Scheduled', 'In Progress', 'Completed', 'Finalizado'];
 
 export default function Dashboard({ initialOrders, initialTechnicians }: DashboardProps) {
   const [orders, setOrders] = useState<ServiceOrder[]>(initialOrders);
@@ -27,7 +28,7 @@ export default function Dashboard({ initialOrders, initialTechnicians }: Dashboa
   const handleAddOrder = (newOrderData: Omit<ServiceOrder, 'id' | 'createdAt' | 'status'>) => {
     const newOrder: ServiceOrder = {
       ...newOrderData,
-      id: `SO-${Math.floor(Math.random() * 10000)}`,
+      id: `OS-${Math.floor(Math.random() * 10000)}`,
       createdAt: new Date().toISOString(),
       status: 'Open',
     };
@@ -61,14 +62,18 @@ export default function Dashboard({ initialOrders, initialTechnicians }: Dashboa
                 <span>New Order</span>
               </Button>
             </SheetTrigger>
-            <SheetContent className="sm:max-w-lg">
+            <SheetContent className="sm:max-w-2xl w-full">
               <SheetHeader>
                 <SheetTitle className="font-headline">Create Service Order</SheetTitle>
                 <SheetDescription>
                   Fill in the details to create a new service order.
                 </SheetDescription>
               </SheetHeader>
-              <ServiceOrderForm onSubmit={handleAddOrder} />
+              <ScrollArea className="h-[calc(100vh-8rem)]">
+                <div className="pr-6">
+                 <ServiceOrderForm onSubmit={handleAddOrder} />
+                </div>
+              </ScrollArea>
             </SheetContent>
           </Sheet>
         </div>
@@ -76,7 +81,7 @@ export default function Dashboard({ initialOrders, initialTechnicians }: Dashboa
 
       <main className="flex-1 overflow-y-auto p-4 md:p-6">
         <Tabs defaultValue="Open" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 mb-4">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 mb-4">
             {STATUSES.map(status => (
               <TabsTrigger key={status} value={status}>{status}</TabsTrigger>
             ))}

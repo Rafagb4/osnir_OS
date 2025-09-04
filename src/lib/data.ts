@@ -2,7 +2,30 @@ import type { ServiceOrder, Technician } from './types';
 
 const serviceOrders: ServiceOrder[] = [
   {
-    id: 'SO-1001',
+    id: '3062',
+    customerName: 'Costa Guindastes',
+    customerPhone: 'N/A',
+    serviceType: 'Manutenção Corretiva',
+    location: 'N/A',
+    description: 'Reparo das molas do potenciômetro reserva do carrinho de travamento e destravamento do pistão',
+    urgency: 'Medium',
+    status: 'Finalizado',
+    createdAt: new Date('2025-08-27T10:00:00Z').toISOString(),
+    equipments: 'Não especificado',
+    items: [
+      {
+        description: 'Mão De Obra Dos Itens Relacionados',
+        quantity: 1,
+        price: 400,
+      }
+    ],
+    discount: 0,
+    notes: 'Peça na mão',
+    technicianId: 'T-001',
+    scheduledTime: new Date('2023-10-27T14:00:00Z').toISOString(),
+  },
+  {
+    id: '1001',
     customerName: 'John Doe',
     customerPhone: '555-1234',
     serviceType: 'Plumbing',
@@ -11,9 +34,13 @@ const serviceOrders: ServiceOrder[] = [
     urgency: 'High',
     status: 'Open',
     createdAt: new Date('2023-10-26T10:00:00Z').toISOString(),
+    equipments: 'Kitchen Sink',
+    items: [{ description: 'Labor', quantity: 1, price: 100 }],
+    discount: 0,
+    notes: 'N/A',
   },
   {
-    id: 'SO-1002',
+    id: '1002',
     customerName: 'Jane Smith',
     customerPhone: '555-5678',
     serviceType: 'Electrical',
@@ -24,52 +51,19 @@ const serviceOrders: ServiceOrder[] = [
     technicianId: 'T-002',
     scheduledTime: new Date('2023-10-27T14:00:00Z').toISOString(),
     createdAt: new Date('2023-10-26T11:30:00Z').toISOString(),
-  },
-  {
-    id: 'SO-1003',
-    customerName: 'Peter Jones',
-    customerPhone: '555-8765',
-    serviceType: 'HVAC',
-    location: '789 Pine Ln, Anytown, USA',
-    description: 'AC unit is making a loud noise.',
-    urgency: 'High',
-    status: 'In Progress',
-    technicianId: 'T-003',
-    scheduledTime: new Date('2023-10-26T13:00:00Z').toISOString(),
-    createdAt: new Date('2023-10-26T09:00:00Z').toISOString(),
-  },
-  {
-    id: 'SO-1004',
-    customerName: 'Mary Williams',
-    customerPhone: '555-4321',
-    serviceType: 'Appliance Repair',
-    location: '321 Maple Dr, Anytown, USA',
-    description: 'Refrigerator is not cooling.',
-    urgency: 'Low',
-    status: 'Completed',
-    technicianId: 'T-001',
-    scheduledTime: new Date('2023-10-25T15:00:00Z').toISOString(),
-    createdAt: new Date('2023-10-24T16:00:00Z').toISOString(),
-  },
-    {
-    id: 'SO-1005',
-    customerName: 'David Brown',
-    customerPhone: '555-5555',
-    serviceType: 'Plumbing',
-    location: '555 Elm St, Anytown, USA',
-    description: 'Clogged drain in the bathroom.',
-    urgency: 'Medium',
-    status: 'Open',
-    createdAt: new Date('2023-10-27T08:00:00Z').toISOString(),
+    equipments: 'Wall Outlet',
+    items: [{ description: 'Labor', quantity: 1, price: 75 }],
+    discount: 0,
+    notes: 'N/A',
   },
 ];
 
 const technicians: Technician[] = [
   {
     id: 'T-001',
-    name: 'Mike Miller',
+    name: 'Wesley/Frank/Wilson',
     availability: 'Mon-Fri 9am-5pm',
-    skills: ['Plumbing', 'Appliance Repair'],
+    skills: ['Plumbing', 'Appliance Repair', 'Manutenção Corretiva'],
     location: 'Anytown, USA',
   },
   {
@@ -90,3 +84,4 @@ const technicians: Technician[] = [
 
 export const getServiceOrders = (): ServiceOrder[] => serviceOrders;
 export const getTechnicians = (): Technician[] => technicians;
+export const getServiceOrderById = (id: string): ServiceOrder | undefined => serviceOrders.find(o => o.id === id);
