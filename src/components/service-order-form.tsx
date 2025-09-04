@@ -8,24 +8,23 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { ServiceOrder, ServiceOrderItem } from '@/lib/types';
+import type { ServiceOrder } from '@/lib/types';
 import { PlusCircle, Trash2 } from 'lucide-react';
-import { Separator } from './ui/separator';
 
 const formSchema = z.object({
-  customerName: z.string().min(2, 'Name must be at least 2 characters.'),
-  customerPhone: z.string().min(10, 'Phone number seems too short.'),
-  serviceType: z.string().min(3, 'Service type is required.'),
-  location: z.string().min(5, 'Location is required.'),
-  description: z.string().min(10, 'Please provide a detailed description.'),
-  urgency: z.enum(['Low', 'Medium', 'High']),
-  equipments: z.string().min(1, 'Equipments is required.'),
+  customerName: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres.'),
+  customerPhone: z.string().min(10, 'O número de telefone parece muito curto.'),
+  serviceType: z.string().min(3, 'O tipo de serviço é obrigatório.'),
+  location: z.string().min(5, 'A localização é obrigatória.'),
+  description: z.string().min(10, 'Forneça uma descrição detalhada.'),
+  urgency: z.enum(['Baixa', 'Média', 'Alta']),
+  equipments: z.string().min(1, 'Equipamentos é obrigatório.'),
   items: z.array(z.object({
-    description: z.string().min(1, 'Description is required.'),
-    quantity: z.coerce.number().min(1, 'Quantity must be at least 1.'),
-    price: z.coerce.number().min(0, 'Price cannot be negative.'),
-  })).min(1, 'At least one service item is required.'),
-  discount: z.coerce.number().min(0, 'Discount cannot be negative.').default(0),
+    description: z.string().min(1, 'A descrição é obrigatória.'),
+    quantity: z.coerce.number().min(1, 'A quantidade deve ser pelo menos 1.'),
+    price: z.coerce.number().min(0, 'O preço não pode ser negativo.'),
+  })).min(1, 'Pelo menos um item de serviço é necessário.'),
+  discount: z.coerce.number().min(0, 'O desconto não pode ser negativo.').default(0),
   notes: z.string().optional(),
 });
 
@@ -42,7 +41,7 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
       serviceType: '',
       location: '',
       description: '',
-      urgency: 'Medium',
+      urgency: 'Média',
       equipments: '',
       items: [{ description: '', quantity: 1, price: 0 }],
       discount: 0,
@@ -69,9 +68,9 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
           name="customerName"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Customer Name</FormLabel>
+              <FormLabel>Nome do Cliente</FormLabel>
               <FormControl>
-                <Input placeholder="John Doe" {...field} />
+                <Input placeholder="João da Silva" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -82,9 +81,9 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
           name="customerPhone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Customer Phone</FormLabel>
+              <FormLabel>Telefone do Cliente</FormLabel>
               <FormControl>
-                <Input placeholder="555-123-4567" {...field} />
+                <Input placeholder="(XX) 99999-9999" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -95,9 +94,9 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
           name="serviceType"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Service Type</FormLabel>
+              <FormLabel>Tipo de Serviço</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Plumbing, Electrical" {...field} />
+                <Input placeholder="Ex: Manutenção, Reparo" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -108,9 +107,9 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
           name="equipments"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Equipments</FormLabel>
+              <FormLabel>Equipamentos</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Tractor, Car" {...field} />
+                <Input placeholder="Ex: Trator, Carro" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -121,9 +120,9 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
           name="location"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Location</FormLabel>
+              <FormLabel>Localização</FormLabel>
               <FormControl>
-                <Input placeholder="123 Main St, Anytown" {...field} />
+                <Input placeholder="Rua Principal, 123, Varginha" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -134,9 +133,9 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Laudo Técnico (Description)</FormLabel>
+              <FormLabel>Laudo Técnico (Descrição)</FormLabel>
               <FormControl>
-                <Textarea placeholder="Describe the issue in detail..." {...field} />
+                <Textarea placeholder="Descreva o problema em detalhes..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -147,17 +146,17 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
           name="urgency"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Urgency</FormLabel>
+              <FormLabel>Urgência</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select urgency level" />
+                    <SelectValue placeholder="Selecione o nível de urgência" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="Low">Low</SelectItem>
-                  <SelectItem value="Medium">Medium</SelectItem>
-                  <SelectItem value="High">High</SelectItem>
+                  <SelectItem value="Baixa">Baixa</SelectItem>
+                  <SelectItem value="Média">Média</SelectItem>
+                  <SelectItem value="Alta">Alta</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -166,7 +165,7 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
         />
 
         <div>
-          <FormLabel>Serviços Prestados (Items)</FormLabel>
+          <FormLabel>Serviços Prestados (Itens)</FormLabel>
           <div className="space-y-4 mt-2">
             {fields.map((field, index) => (
               <div key={field.id} className="flex gap-4 items-end p-3 border rounded-md relative">
@@ -175,9 +174,9 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
                   name={`items.${index}.description`}
                   render={({ field }) => (
                     <FormItem className='flex-grow'>
-                      <FormLabel>Description</FormLabel>
+                      <FormLabel>Descrição</FormLabel>
                       <FormControl>
-                        <Input placeholder="Service description" {...field} />
+                        <Input placeholder="Descrição do serviço" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -188,7 +187,7 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
                   name={`items.${index}.quantity`}
                   render={({ field }) => (
                     <FormItem>
-                       <FormLabel>Quantity</FormLabel>
+                       <FormLabel>Quantidade</FormLabel>
                       <FormControl>
                         <Input type="number" {...field} />
                       </FormControl>
@@ -201,7 +200,7 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
                   name={`items.${index}.price`}
                   render={({ field }) => (
                     <FormItem>
-                       <FormLabel>Price</FormLabel>
+                       <FormLabel>Preço</FormLabel>
                       <FormControl>
                         <Input type="number" step="0.01" {...field} />
                       </FormControl>
@@ -221,7 +220,7 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
               onClick={() => append({ description: '', quantity: 1, price: 0 })}
             >
               <PlusCircle className="mr-2 h-4 w-4" />
-              Add Item
+              Adicionar Item
             </Button>
           </div>
         </div>
@@ -231,7 +230,7 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
             name="discount"
             render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Discount (R$)</FormLabel>
+                    <FormLabel>Desconto (R$)</FormLabel>
                     <FormControl>
                         <Input type="number" step="0.01" {...field} />
                     </FormControl>
@@ -245,9 +244,9 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
           name="notes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Notes / Warranty</FormLabel>
+              <FormLabel>Notas / Garantia</FormLabel>
               <FormControl>
-                <Textarea placeholder="Add any notes or warranty details..." {...field} />
+                <Textarea placeholder="Adicione notas ou detalhes da garantia..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -255,7 +254,7 @@ export default function ServiceOrderForm({ onSubmit }: ServiceOrderFormProps) {
         />
 
         <div className="flex justify-end">
-            <Button type="submit">Create Order</Button>
+            <Button type="submit">Criar Ordem</Button>
         </div>
       </form>
     </Form>

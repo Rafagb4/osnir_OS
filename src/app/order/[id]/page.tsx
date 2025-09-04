@@ -29,11 +29,11 @@ export default function ServiceOrderPage() {
   }, [id]);
 
   if (!isClient) {
-    return <div className="p-8">Loading...</div>; // Or a skeleton loader
+    return <div className="p-8">Carregando...</div>; // Or a skeleton loader
   }
   
   if (!order) {
-    return <div className="p-8">Order not found</div>;
+    return <div className="p-8">Ordem de Serviço não encontrada</div>;
   }
 
   const assignedTechnician = technicians.find(t => t.id === order.technicianId);
@@ -106,7 +106,7 @@ export default function ServiceOrderPage() {
                  {/* Order Info */}
                 <div className="flex justify-end mb-4">
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-t border-b py-2">
-                        <span className="font-semibold">Numero da OS:</span><span>#{order.id}</span>
+                        <span className="font-semibold">Número da OS:</span><span>#{order.id}</span>
                         <span className="font-semibold">Data:</span><span>{new Date(order.createdAt).toLocaleDateString()}</span>
                         <span className="font-semibold">Status:</span><span className="font-bold">{order.status}</span>
                     </div>

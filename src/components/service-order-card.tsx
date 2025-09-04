@@ -11,7 +11,6 @@ import {
   User,
   MapPin,
   Settings,
-  Printer,
   ChevronRight
 } from 'lucide-react';
 import type { ServiceOrder, Technician, ServiceOrderUrgency, ServiceOrderStatus } from '@/lib/types';
@@ -29,22 +28,22 @@ type ServiceOrderCardProps = {
 };
 
 const urgencyIcons: Record<ServiceOrderUrgency, React.ReactNode> = {
-  High: <Flame className="text-destructive" />,
-  Medium: <AlertTriangle className="text-accent" />,
-  Low: <ArrowDownCircle className="text-muted-foreground" />,
+  Alta: <Flame className="text-destructive" />,
+  Média: <AlertTriangle className="text-accent" />,
+  Baixa: <ArrowDownCircle className="text-muted-foreground" />,
 };
 
 const urgencyColors: Record<ServiceOrderUrgency, string> = {
-  High: 'bg-destructive/10 text-destructive-foreground border-destructive/20',
-  Medium: 'bg-accent/10 text-accent-foreground border-accent/20',
-  Low: 'bg-muted/50 text-muted-foreground border-border',
+  Alta: 'bg-destructive/10 text-destructive-foreground border-destructive/20',
+  Média: 'bg-accent/10 text-accent-foreground border-accent/20',
+  Baixa: 'bg-muted/50 text-muted-foreground border-border',
 };
 
 const statusIcons: Record<ServiceOrderStatus, React.ReactNode> = {
-  Open: <CircleDot className="text-blue-500" />,
-  Scheduled: <Calendar className="text-yellow-500" />,
-  'In Progress': <Clock className="text-orange-500" />,
-  Completed: <CheckCircle2 className="text-green-500" />,
+  Aberta: <CircleDot className="text-blue-500" />,
+  Agendada: <Calendar className="text-yellow-500" />,
+  'Em Progresso': <Clock className="text-orange-500" />,
+  Concluída: <CheckCircle2 className="text-green-500" />,
   Finalizado: <CheckCircle2 className="text-green-700" />,
 };
 
@@ -57,7 +56,7 @@ export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: 
 
 
   const handleAssignTechnician = (technicianId: string) => {
-    onUpdateOrder({ ...order, technicianId, status: 'Scheduled' });
+    onUpdateOrder({ ...order, technicianId, status: 'Agendada' });
   };
   
   const assignedTechnician = technicians.find(t => t.id === order.technicianId);
@@ -86,7 +85,7 @@ export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: 
           <span>{order.location}</span>
         </div>
         <div className="flex items-center gap-2 text-sm">
-            {isClient && order.status === 'In Progress' ? <Clock className="text-orange-500 animate-spin" style={{animationDuration: '3s'}} /> : statusIcons[order.status]}
+            {isClient && order.status === 'Em Progresso' ? <Clock className="text-orange-500 animate-spin" style={{animationDuration: '3s'}} /> : statusIcons[order.status]}
             <span className="font-medium">{order.status}</span>
         </div>
         {assignedTechnician && (
@@ -99,14 +98,14 @@ export default function ServiceOrderCard({ order, technicians, onUpdateOrder }: 
       <CardFooter className="flex justify-end gap-2">
         <Button variant="outline" size="sm" asChild>
           <Link href={`/order/${order.id}`}>
-            Details <ChevronRight className="ml-2 h-4 w-4" />
+            Detalhes <ChevronRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>
         
-        {order.status === 'Open' && (
+        {order.status === 'Aberta' && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm">Assign</Button>
+              <Button size="sm">Designar</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               {technicians.map(tech => (

@@ -26,8 +26,8 @@ export default function ScheduleSuggestions({ orders, technicians }: ScheduleSug
     if (orders.length === 0) {
         toast({
             variant: "destructive",
-            title: "No Open Orders",
-            description: "There are no open service orders to schedule.",
+            title: "Nenhuma Ordem Aberta",
+            description: "Não há ordens de serviço abertas para agendar.",
         });
         return;
     }
@@ -57,7 +57,7 @@ export default function ScheduleSuggestions({ orders, technicians }: ScheduleSug
     } else {
         toast({
             variant: "destructive",
-            title: "Error",
+            title: "Erro",
             description: result.error,
         });
     }
@@ -69,20 +69,20 @@ export default function ScheduleSuggestions({ orders, technicians }: ScheduleSug
       <DialogTrigger asChild>
         <Button variant="outline" className="bg-accent/10 text-accent-foreground border-accent/20 hover:bg-accent/20">
           <Lightbulb />
-          <span>Suggest Schedules</span>
+          <span>Sugerir Agendamentos</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="font-headline">AI Schedule Suggestions</DialogTitle>
+          <DialogTitle className="font-headline">Sugestões de Agendamento por IA</DialogTitle>
           <DialogDescription>
-            Optimal schedules suggested by AI based on technician availability, skills, and location.
+            Agendamentos otimizados sugeridos pela IA com base na disponibilidade, habilidades e localização do técnico.
           </DialogDescription>
         </DialogHeader>
         <div className="py-4">
             <Button onClick={handleFetchSuggestions} disabled={isLoading}>
                 {isLoading ? <Loader2 className="animate-spin" /> : <Lightbulb className="mr-2 h-4 w-4"/>}
-                {isLoading ? 'Generating...' : 'Generate Suggestions'}
+                {isLoading ? 'Gerando...' : 'Gerar Sugestões'}
             </Button>
         </div>
         
@@ -91,10 +91,10 @@ export default function ScheduleSuggestions({ orders, technicians }: ScheduleSug
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Order ID</TableHead>
-                  <TableHead>Assigned Technician</TableHead>
-                  <TableHead>Start Time</TableHead>
-                  <TableHead>Notes</TableHead>
+                  <TableHead>ID da Ordem</TableHead>
+                  <TableHead>Técnico Designado</TableHead>
+                  <TableHead>Hora de Início</TableHead>
+                  <TableHead>Notas</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -102,7 +102,7 @@ export default function ScheduleSuggestions({ orders, technicians }: ScheduleSug
                   <TableRow key={i}>
                     <TableCell className="font-medium">{s.orderId}</TableCell>
                     <TableCell>{technicians.find(t=>t.id === s.technicianId)?.name || s.technicianId}</TableCell>
-                    <TableCell>{new Date(s.startTime).toLocaleString()}</TableCell>
+                    <TableCell>{new Date(s.startTime).toLocaleString('pt-BR')}</TableCell>
                     <TableCell>{s.notes}</TableCell>
                   </TableRow>
                 ))}
@@ -113,9 +113,9 @@ export default function ScheduleSuggestions({ orders, technicians }: ScheduleSug
         {!isLoading && !suggestions && (
             <Alert>
                 <Lightbulb className="h-4 w-4" />
-                <AlertTitle>Ready to Optimize!</AlertTitle>
+                <AlertTitle>Pronto para Otimizar!</AlertTitle>
                 <AlertDescription>
-                    Click the "Generate Suggestions" button to get AI-powered schedule recommendations for your open orders.
+                    Clique no botão "Gerar Sugestões" para obter recomendações de agendamento com tecnologia de IA para seus pedidos em aberto.
                 </AlertDescription>
             </Alert>
         )}

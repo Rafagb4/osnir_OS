@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -35,9 +35,9 @@ export default function RootLayout({
                 <SidebarContent>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                    <SidebarMenuButton href="/" isActive tooltip={{children: 'Dashboard'}}>
+                    <SidebarMenuButton href="/" isActive tooltip={{children: 'Painel'}}>
                         <HomeIcon />
-                        <span className="group-data-[collapsible=icon]:hidden">Dashboard</span>
+                        <span className="group-data-[collapsible=icon]:hidden">Painel</span>
                     </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>

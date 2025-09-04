@@ -1,5 +1,5 @@
-export type ServiceOrderStatus = 'Open' | 'Scheduled' | 'In Progress' | 'Completed' | 'Finalizado';
-export type ServiceOrderUrgency = 'High' | 'Medium' | 'Low';
+export type ServiceOrderStatus = 'Aberta' | 'Agendada' | 'Em Progresso' | 'Concluída' | 'Finalizado';
+export type ServiceOrderUrgency = 'Alta' | 'Média' | 'Baixa';
 
 export type ServiceOrderItem = {
   description: string;

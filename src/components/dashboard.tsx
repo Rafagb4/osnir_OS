@@ -17,7 +17,7 @@ type DashboardProps = {
   initialTechnicians: Technician[];
 };
 
-const STATUSES: ServiceOrderStatus[] = ['Open', 'Scheduled', 'In Progress', 'Completed', 'Finalizado'];
+const STATUSES: ServiceOrderStatus[] = ['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado'];
 
 export default function Dashboard({ initialOrders, initialTechnicians }: DashboardProps) {
   const [orders, setOrders] = useState<ServiceOrder[]>(initialOrders);
@@ -30,43 +30,43 @@ export default function Dashboard({ initialOrders, initialTechnicians }: Dashboa
       ...newOrderData,
       id: `OS-${Math.floor(Math.random() * 10000)}`,
       createdAt: new Date().toISOString(),
-      status: 'Open',
+      status: 'Aberta',
     };
     setOrders(prev => [newOrder, ...prev]);
     setIsFormOpen(false);
     toast({
-      title: 'Success!',
-      description: 'New service order has been created.',
+      title: 'Sucesso!',
+      description: 'Nova ordem de serviço foi criada.',
     });
   };
 
   const handleUpdateOrder = (updatedOrder: ServiceOrder) => {
     setOrders(prev => prev.map(o => o.id === updatedOrder.id ? updatedOrder : o));
     toast({
-      title: 'Order Updated',
-      description: `Service order ${updatedOrder.id} has been updated.`,
+      title: 'Ordem Atualizada',
+      description: `Ordem de serviço ${updatedOrder.id} foi atualizada.`,
     });
   };
   
   return (
     <div className="flex flex-col h-full bg-background">
       <header className="flex items-center justify-between p-4 md:p-6 border-b bg-card">
-        <h1 className="text-2xl font-headline font-bold">Service Order Dashboard</h1>
+        <h1 className="text-2xl font-headline font-bold">Painel de Ordens de Serviço</h1>
         <div className="flex items-center gap-2">
-          <ScheduleSuggestions orders={orders.filter(o => o.status === 'Open')} technicians={technicians} />
+          <ScheduleSuggestions orders={orders.filter(o => o.status === 'Aberta')} technicians={technicians} />
           
           <Sheet open={isFormOpen} onOpenChange={setIsFormOpen}>
             <SheetTrigger asChild>
               <Button>
                 <PlusCircle />
-                <span>New Order</span>
+                <span>Nova Ordem</span>
               </Button>
             </SheetTrigger>
             <SheetContent className="sm:max-w-2xl w-full">
               <SheetHeader>
-                <SheetTitle className="font-headline">Create Service Order</SheetTitle>
+                <SheetTitle className="font-headline">Criar Ordem de Serviço</SheetTitle>
                 <SheetDescription>
-                  Fill in the details to create a new service order.
+                  Preencha os detalhes para criar uma nova ordem de serviço.
                 </SheetDescription>
               </SheetHeader>
               <ScrollArea className="h-[calc(100vh-8rem)]">
@@ -80,7 +80,7 @@ export default function Dashboard({ initialOrders, initialTechnicians }: Dashboa
       </header>
 
       <main className="flex-1 overflow-y-auto p-4 md:p-6">
-        <Tabs defaultValue="Open" className="w-full">
+        <Tabs defaultValue="Aberta" className="w-full">
           <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 mb-4">
             {STATUSES.map(status => (
               <TabsTrigger key={status} value={status}>{status}</TabsTrigger>
@@ -98,7 +98,7 @@ export default function Dashboard({ initialOrders, initialTechnicians }: Dashboa
               </div>
               {orders.filter(o => o.status === status).length === 0 && (
                  <div className="text-center py-16 text-muted-foreground">
-                    <p>No {status.toLowerCase()} orders found.</p>
+                    <p>Nenhuma ordem de serviço {status.toLowerCase()} encontrada.</p>
                  </div>
               )}
             </TabsContent>
