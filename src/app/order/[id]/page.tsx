@@ -101,116 +101,110 @@ export default function ServiceOrderPage() {
         <Card className="max-w-4xl mx-auto p-4 sm:p-8 print-container bg-white">
             <CardHeader className="p-0">
                  {/* Company Header */}
-                <div className="flex justify-between items-start mb-8">
-                    <div className="flex items-center gap-4">
-                        <Image src={logoUrl} alt="WG Diesel Logo" width={100} height={100} data-ai-hint="mechanic mascot logo"/>
-                        <div>
-                            <h2 className="text-2xl font-bold text-gray-800">WG Diesel E Direção Hidráulica</h2>
-                            <p className="text-sm text-muted-foreground">Wesley/Frank/Wilson</p>
-                            <p className="text-sm text-muted-foreground">Vereador Pedro Júlio, 30, Jd Andere, Varginha - MG</p>
-                            <p className="text-sm text-muted-foreground">(35) 98854-1060 / wesleyasw@hotmail.com</p>
-                            <p className="text-sm text-muted-foreground">CNPJ: 41142956000105</p>
-                        </div>
+                <div className="flex justify-between items-start pb-3 mb-3 border-b">
+                    <Image src={logoUrl} alt="WG Diesel Logo" width={80} height={80} className="object-contain" data-ai-hint="mechanic mascot logo"/>
+                    <div className="text-right">
+                        <h2 className="text-sm font-bold text-gray-800">WG Diesel E Direção Hidráulica</h2>
+                        <p className="text-xs text-muted-foreground mt-0.5">Wesley/Frank/Wilson</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">Vereador Pedro Júlio, 30, Jd Andere, Varginha - MG</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">(35) 98854-1060 / wesleyasw@hotmail.com</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">CNPJ: 41142956000105</p>
                     </div>
                 </div>
 
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold tracking-wider">ORDEM DE SERVIÇO</h1>
+                <div className="text-center font-bold text-sm tracking-wide border-b py-1 mb-3">
+                    <h1>ORDEM DE SERVIÇO</h1>
                 </div>
 
-                 {/* Order Info */}
-                <div className="flex justify-end mb-4">
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-t border-b py-2">
-                        <span className="font-semibold">Número da OS:</span><span>#{order.id}</span>
-                        <span className="font-semibold">Data:</span><span>{new Date(order.createdAt).toLocaleDateString()}</span>
-                        <span className="font-semibold">Status:</span><span className="font-bold">{order.status}</span>
+                {/* Order and Client Info */}
+                <div className="flex text-xs">
+                    <div className="flex-1 pr-4 border-r">
+                        <div className="border-b pb-1 mb-1">
+                            <p className="font-bold">Dados do Cliente</p>
+                            <p className="font-normal mt-1">{order.customerName}</p>
+                        </div>
+                         <div className="border-b pb-1 mb-1 mt-2">
+                            <p className="font-bold">Equipamentos</p>
+                            <p className="font-normal mt-1">{order.equipments}</p>
+                        </div>
+                        <div className="mt-2">
+                            <p className="font-bold">Laudo Técnico</p>
+                            <p className="font-normal mt-1">{order.description}</p>
+                        </div>
+                    </div>
+                    <div className="w-48 pl-4">
+                       <table className="w-full text-xs">
+                          <tbody>
+                            <tr>
+                              <td className="font-bold pb-1">Número da OS</td>
+                              <td className="text-right pb-1">#{order.id}</td>
+                            </tr>
+                             <tr>
+                              <td className="font-bold py-1 border-t">Data</td>
+                              <td className="text-right py-1 border-t">{new Date(order.createdAt).toLocaleDateString()}</td>
+                            </tr>
+                            <tr>
+                              <td className="font-bold py-1 border-t">Status</td>
+                              <td className="text-right py-1 border-t font-bold">{order.status}</td>
+                            </tr>
+                             <tr>
+                              <td className="font-bold pt-2 border-t">Subtotal</td>
+                              <td className="text-right pt-2 border-t">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                            </tr>
+                            <tr>
+                              <td className="font-bold py-1 border-t text-red-600">Descontos</td>
+                              <td className="text-right py-1 border-t text-red-600">{order.discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                            </tr>
+                             <tr>
+                              <td className="font-bold pt-1 border-t">Total</td>
+                              <td className="font-bold text-right pt-1 border-t">{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                            </tr>
+                          </tbody>
+                        </table>
                     </div>
                 </div>
             </CardHeader>
-            <CardContent className="p-0">
-                {/* Client Data */}
-                <div className="mb-4">
-                    <div className="border p-2 rounded-t-md bg-gray-100 font-bold">Dados do Cliente</div>
-                    <div className="border border-t-0 p-2 rounded-b-md">{order.customerName}</div>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <div className="border p-2 rounded-t-md bg-gray-100 font-bold">Data</div>
-                        <div className="border border-t-0 p-2 rounded-b-md">{new Date(order.createdAt).toLocaleDateString()}</div>
-                    </div>
-                     <div>
-                        <div className="border p-2 rounded-t-md bg-gray-100 font-bold">Equipamentos</div>
-                        <div className="border border-t-0 p-2 rounded-b-md">{order.equipments}</div>
-                    </div>
-                </div>
-               
-                {/* Laudo Tecnico */}
-                <div className="mb-4">
-                    <div className="border p-2 rounded-t-md bg-gray-100 font-bold">Laudo Técnico</div>
-                    <div className="border border-t-0 p-2 rounded-b-md min-h-[60px]">{order.description}</div>
-                </div>
-
+            <CardContent className="p-0 mt-4">
                 {/* Services */}
                 <div className="mb-4">
-                    <div className="border p-2 rounded-t-md bg-gray-100 font-bold">Serviços Prestados</div>
+                    <div className="border-b-2 font-bold mb-1">Serviços Prestados</div>
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-[10%]">Item</TableHead>
-                                <TableHead>Descrição</TableHead>
-                                <TableHead className="text-right">Quantidade</TableHead>
-                                <TableHead className="text-right">Preço</TableHead>
-                                <TableHead className="text-right">Total</TableHead>
+                                <TableHead className="w-[10%] h-8 text-xs">Item</TableHead>
+                                <TableHead className="h-8 text-xs">Descrição</TableHead>
+                                <TableHead className="text-right h-8 text-xs">Qtd.</TableHead>
+                                <TableHead className="text-right h-8 text-xs">Preço Unit.</TableHead>
+                                <TableHead className="text-right h-8 text-xs">Total</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {order.items.map((item, index) => (
-                                <TableRow key={index}>
-                                    <TableCell>{index + 1}</TableCell>
-                                    <TableCell>{item.description}</TableCell>
-                                    <TableCell className="text-right">{item.quantity}</TableCell>
-                                    <TableCell className="text-right">{item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</TableCell>
-                                    <TableCell className="text-right">{(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</TableCell>
+                                <TableRow key={index} className='text-xs'>
+                                    <TableCell className="py-1">{index + 1}</TableCell>
+                                    <TableCell className="py-1">{item.description}</TableCell>
+                                    <TableCell className="text-right py-1">{item.quantity}</TableCell>
+                                    <TableCell className="text-right py-1">{item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</TableCell>
+                                    <TableCell className="text-right py-1">{(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
-                    <div className="flex justify-end border-t mt-[-1px]">
-                         <div className="w-1/3 grid grid-cols-2 gap-x-4 p-2 font-bold bg-gray-100">
-                             <span>Total de Serviços</span>
-                             <span className="text-right">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-                         </div>
-                    </div>
                 </div>
-
-                {/* Totals */}
-                 <div className="flex justify-end mb-8">
-                    <div className="w-1/3">
-                        <div className="grid grid-cols-2">
-                           <span className="p-1">Subtotal</span><span className="text-right p-1">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-                           <span className="p-1">Descontos</span><span className="text-right p-1 text-red-600">{order.discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-                           <Separator className="col-span-2 my-1" />
-                           <span className="font-bold p-1">Total</span><span className="font-bold text-right p-1">{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-                        </div>
-                    </div>
-                </div>
-
+                
                 {/* Warranty/Notes */}
-                <div className="mb-16">
-                    <div className="border p-2 rounded-t-md bg-gray-100 font-bold">Garantia</div>
-                    <div className="border border-t-0 p-2 rounded-b-md">OBS.: {order.notes}</div>
+                <div className="text-xs mt-8">
+                    <div className="font-bold">Garantia</div>
+                    <p className="mt-1">OBS.: {order.notes}</p>
                 </div>
 
                 {/* Signatures */}
-                <div className="flex justify-around items-center text-center">
-                    <div className="w-1/3">
-                        <Separator />
-                        <p className="mt-2 text-sm">{assignedTechnician ? assignedTechnician.name : 'Assinatura do Técnico'}</p>
+                <div className="flex justify-around items-center text-center mt-20 text-xs">
+                    <div className="w-1/3 pt-1 border-t">
+                        <p className="mt-1">{assignedTechnician ? assignedTechnician.name : 'Assinatura do Técnico'}</p>
                     </div>
-                    <div className="w-1/3">
-                        <Separator />
-                        <p className="mt-2 text-sm">Assinatura do Cliente</p>
+                    <div className="w-1/3 pt-1 border-t">
+                        <p className="mt-1">Assinatura do Cliente</p>
                     </div>
                 </div>
             </CardContent>
