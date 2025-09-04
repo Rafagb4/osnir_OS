@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { ServiceOrder, Technician, ServiceOrderStatus } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, ArrowLeft } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ServiceOrderCard from '@/components/service-order-card';
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
@@ -12,7 +12,6 @@ import ScheduleSuggestions from '@/components/schedule-suggestions';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getServiceOrders, getTechnicians } from '@/lib/data';
-import Link from 'next/link';
 
 const STATUSES: ServiceOrderStatus[] = ['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado'];
 
@@ -47,7 +46,7 @@ export default function AllOrdersPage() {
   
   return (
     <div className="flex flex-col h-screen bg-gray-100">
-       <header className="bg-white flex items-center px-6 h-16 border-b border-gray-200">
+       <header className="bg-white flex items-center px-6 h-16 border-b border-gray-200 shrink-0">
           <h1 className="text-xl font-semibold text-gray-800">Ordens de Serviço</h1>
         <div className="flex items-center gap-2 ml-auto">
           <ScheduleSuggestions orders={orders.filter(o => o.status === 'Aberta')} technicians={technicians} />

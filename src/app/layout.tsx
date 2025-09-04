@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import Sidebar from '@/components/ui/sidebar';
 import Header from '@/components/ui/header';
+import { MobileSidebar } from '@/components/ui/sidebar';
 
 export const metadata: Metadata = {
   title: "WG Diesel",
@@ -24,7 +24,7 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased', "bg-background")}>
         <div className="flex min-h-screen">
-          <Sidebar />
+          <MobileSidebar />
           <div className="flex-1 flex flex-col">
             <Header />
             <main className="flex-1">
