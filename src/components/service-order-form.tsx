@@ -242,6 +242,12 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 <span>Serviços</span>
                                 <span>{servicesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
+                            {discount > 0 && (
+                                <div className="flex justify-between font-medium text-red-600">
+                                    <span>Desconto Aplicado</span>
+                                    <span>- {discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                                </div>
+                            )}
                             
                             <hr className="border-t border-gray-300 my-2" />
                             
@@ -249,14 +255,9 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 <span>TOTAL</span>
                                 <span>{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
-                             {discount > 0 && (
-                                <div className="flex justify-between font-medium text-red-600">
-                                    <span>Desconto Aplicado</span>
-                                    <span>- {discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-                                </div>
-                            )}
+
                         </div>
-                         <div className="mt-4 flex justify-center">
+                         <div className="mt-4 flex justify-end">
                             <Button type="button" variant="outline" className="uppercase" onClick={() => setIsDiscountDialogOpen(true)}>
                                 {discount > 0 ? 'Editar Desconto' : 'Aplicar Desconto'}
                             </Button>
