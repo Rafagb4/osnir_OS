@@ -4,6 +4,8 @@ export type ServiceOrderStatus = 'Aberta' | 'Agendada' | 'Em Progresso' | 'Concl
 export type ServiceOrderUrgency = 'Alta' | 'Média' | 'Baixa';
 
 export type ServiceOrderItem = {
+  id: string;
+  type: 'service' | 'product';
   description: string;
   quantity: number;
   price: number;

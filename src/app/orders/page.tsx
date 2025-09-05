@@ -104,7 +104,9 @@ export default function AllOrdersPage() {
     if (savedOrders) {
       setOrders(JSON.parse(savedOrders));
     } else {
-      setOrders(getServiceOrders());
+      const initialOrders = getServiceOrders();
+       localStorage.setItem('serviceOrders', JSON.stringify(initialOrders));
+      setOrders(initialOrders);
     }
     if (savedTechnicians) {
       setTechnicians(JSON.parse(savedTechnicians));

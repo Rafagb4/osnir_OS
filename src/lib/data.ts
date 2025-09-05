@@ -16,6 +16,8 @@ const serviceOrders: ServiceOrder[] = [
     equipments: 'Não especificado',
     items: [
       {
+        id: 'item-1',
+        type: 'service',
         description: 'Mão De Obra Dos Itens Relacionados',
         quantity: 1,
         price: 400,
@@ -40,7 +42,7 @@ const serviceOrders: ServiceOrder[] = [
     status: 'Aberta',
     createdAt: new Date('2023-10-26T10:00:00Z').toISOString(),
     equipments: 'Caminhão Ford Cargo',
-    items: [{ description: 'Mão de obra', quantity: 1, price: 100 }],
+    items: [{ id: 'item-2', type: 'service', description: 'Mão de obra', quantity: 1, price: 100 }],
     discount: 0,
     notes: 'Cliente aguardando orçamento da peça.',
     plate: 'XYZ-9876',
@@ -60,7 +62,7 @@ const serviceOrders: ServiceOrder[] = [
     scheduledTime: new Date('2023-10-27T14:00:00Z').toISOString(),
     createdAt: new Date('2023-10-26T11:30:00Z').toISOString(),
     equipments: 'Trator Valtra',
-    items: [{ description: 'Diagnóstico com scanner', quantity: 1, price: 150 }],
+    items: [{ id: 'item-3', type: 'service', description: 'Diagnóstico com scanner', quantity: 1, price: 150 }],
     discount: 0,
     notes: 'Verificar bicos injetores.',
     plate: 'TRT-2023',

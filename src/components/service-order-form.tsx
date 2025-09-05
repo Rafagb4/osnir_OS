@@ -22,6 +22,8 @@ import { useRouter } from 'next/navigation';
 
 
 const itemSchema = z.object({
+  id: z.string(),
+  type: z.enum(['service', 'product']),
   description: z.string().min(1, 'A descrição é obrigatória.'),
   quantity: z.coerce.number().min(1, 'A quantidade deve ser pelo menos 1.'),
   price: z.coerce.number().min(0, 'O preço não pode ser negativo.'),
@@ -115,14 +117,19 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
   
   const items = form.watch('items');
   const discount = form.watch('discount');
-  const subtotal = (items || []).reduce((acc, item) => acc + (item.price || 0) * (item.quantity || 0), 0);
+  
+  const servicesTotal = (items || []).filter(i => i.type === 'service').reduce((acc, item) => acc + (item.price || 0) * (item.quantity || 0), 0);
+  const productsTotal = (items || []).filter(i => i.type === 'product').reduce((acc, item) => acc + (item.price || 0) * (item.quantity || 0), 0);
+  const subtotal = servicesTotal + productsTotal;
   const total = subtotal - (discount || 0);
 
+
   const handleItemSubmit = (data: ItemFormValues) => {
+    const itemData = { ...data, id: data.id || `item-${Date.now()}` };
     if (editingItemIndex !== null) {
-      update(editingItemIndex, data);
+      update(editingItemIndex, itemData);
     } else {
-      append(data);
+      append(itemData);
     }
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
@@ -141,6 +148,8 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
 
   const handleSelectProduct = (product: Product) => {
     append({
+      id: product.id,
+      type: 'product',
       description: product.description,
       quantity: 1,
       price: product.salePrice,
@@ -150,6 +159,8 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
   
   const handleSelectService = (service: Service) => {
     append({
+      id: service.id,
+      type: 'service',
       description: service.description,
       quantity: 1,
       price: service.price,
@@ -218,6 +229,14 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                             </FormItem>
                         )}/>
                         <div className="space-y-2 mt-6">
+                            <div className="flex justify-between font-medium text-gray-700">
+                                <span>Total de Serviços</span>
+                                <span>{servicesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                            </div>
+                             <div className="flex justify-between font-medium text-gray-700">
+                                <span>Total de Produtos</span>
+                                <span>{productsTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                            </div>
                             <div className="flex justify-between font-semibold text-gray-900">
                                 <span>SubTotal</span>
                                 <span>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
@@ -402,15 +421,15 @@ type ItemDialogProps = {
 function ItemDialog({ isOpen, onOpenChange, onSubmit, defaultValues }: ItemDialogProps) {
   const itemForm = useForm<ItemFormValues>({
     resolver: zodResolver(itemSchema),
-    defaultValues: defaultValues || { description: '', quantity: 1, price: 0 },
+    defaultValues: defaultValues || { id: '', type: 'service', description: '', quantity: 1, price: 0 },
   });
   
   useEffect(() => {
-    itemForm.reset(defaultValues || { description: '', quantity: 1, price: 0 });
+    itemForm.reset(defaultValues || { id: '', type: 'service', description: '', quantity: 1, price: 0 });
   }, [defaultValues, itemForm]);
 
   const handleManualSubmit = (data: ItemFormValues) => {
-    onSubmit(data);
+    onSubmit({ ...data, type: 'service' }); // Manually added items are services
     itemForm.reset();
   };
 

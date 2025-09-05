@@ -72,8 +72,11 @@ export default function ServiceOrderPage() {
     return <div className="p-8">Ordem de Serviço não encontrada</div>;
   }
 
-  const subtotal = order.items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const servicesTotal = (order.items || []).filter(i => i.type === 'service').reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const productsTotal = (order.items || []).filter(i => i.type === 'product').reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const subtotal = servicesTotal + productsTotal;
   const total = subtotal - (order.discount || 0);
+
   const reportedDefectsList = order.reportedDefects?.split('\n').filter(d => d.trim() !== '') || [];
   const technicalReportList = order.description?.split('\n').filter(d => d.trim() !== '') || [];
 
@@ -217,11 +220,21 @@ export default function ServiceOrderPage() {
                             </tr>
                         ))}
                         </tbody>
+                    </table>
+                     <table className="w-full mt-2">
                         <tfoot>
-                            <tr>
-                                <td colSpan={4} className="border border-black px-1 py-[2px] font-semibold text-right">Total de Serviços</td>
-                                <td className="border border-black px-1 py-[2px] font-semibold text-right">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                            </tr>
+                            {productsTotal > 0 && (
+                                <tr>
+                                    <td colSpan={4} className="px-1 py-[2px] font-semibold text-right">Total de Peças</td>
+                                    <td className="px-1 py-[2px] font-semibold text-right w-[15%]">{productsTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                                </tr>
+                            )}
+                            {servicesTotal > 0 && (
+                                 <tr>
+                                    <td colSpan={4} className="px-1 py-[2px] font-semibold text-right">Total de Serviços</td>
+                                    <td className="px-1 py-[2px] font-semibold text-right w-[15%]">{servicesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                                </tr>
+                            )}
                         </tfoot>
                     </table>
                 </section>
