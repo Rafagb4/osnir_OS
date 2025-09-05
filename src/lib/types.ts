@@ -48,4 +48,10 @@ export type Product = {
   salePrice: number;
   notes?: string;
 };
+
+export type Service = {
+  id: string;
+  description: string;
+  price: number;
+};
     

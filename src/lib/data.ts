@@ -1,5 +1,6 @@
 
-import type { ServiceOrder, Technician, Product } from './types';
+
+import type { ServiceOrder, Technician, Product, Service } from './types';
 
 const serviceOrders: ServiceOrder[] = [
   {
@@ -101,8 +102,25 @@ const products: Product[] = [
   { id: 'P-006', description: 'ABRAÇADEIRA AÇO ROSCA SEM FIM 13X19X14', category: 'Geral', unit: 'UNID', purchasePrice: 5, salePrice: 7.00 },
 ];
 
+const services: Service[] = [
+    { id: 'S-001', description: 'Alinhamento Dianteiro', price: 60.00 },
+    { id: 'S-002', description: 'Balanceamento De Roda', price: 60.00 },
+    { id: 'S-003', description: 'Check Up Eletrônico', price: 120.00 },
+    { id: 'S-004', description: 'Completar Óleo Diferencial', price: 20.00 },
+    { id: 'S-005', description: 'Conferência E E Regulagem No Sistema Pneumático', price: 200.00 },
+    { id: 'S-006', description: 'Conferência E Reparo Em Chicote Elétrico', price: 190.00 },
+    { id: 'S-007', description: 'Destravamento E Limpeza Da Solenoide Da Bomba Injetora', price: 150.00 },
+    { id: 'S-008', description: 'Destravamneto De Válvula', price: 50.00 },
+    { id: 'S-009', description: 'Furação de suporte', price: 80.00 },
+    { id: 'S-010', description: 'Guincho', price: 300.00 },
+    { id: 'S-011', description: 'Instalação De Abraçadeira', price: 20.00 },
+    { id: 'S-012', description: 'Isolar Mangueira Do Ar quente', price: 20.00 },
+    { id: 'S-013', description: 'Içamento de motor', price: 0.00 },
+];
+
 
 export const getServiceOrders = (): ServiceOrder[] => serviceOrders;
 export const getTechnicians = (): Technician[] => technicians;
 export const getServiceOrderById = (id: string): ServiceOrder | undefined => serviceOrders.find(o => o.id === id);
 export const getProducts = (): Product[] => products;
+export const getServices = (): Service[] => services;

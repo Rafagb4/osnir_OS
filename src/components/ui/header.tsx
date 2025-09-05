@@ -15,6 +15,8 @@ function getTitle(pathname: string): string {
     if (pathname.startsWith('/orders')) return 'Ordens de Serviço';
     if (pathname.startsWith('/products/new')) return 'Adicionar Produto';
     if (pathname.startsWith('/products')) return 'Produtos';
+    if (pathname.startsWith('/services/new')) return 'Adicionar Serviço';
+    if (pathname.startsWith('/services')) return 'Serviços';
     if (pathname.startsWith('/settings/company')) return 'Dados da Empresa';
     if (pathname.startsWith('/settings')) return 'Configurações';
     return 'WG Diesel';
@@ -32,14 +34,14 @@ export default function Header() {
     }
 
     // These pages have their own custom header with a back button
-    const hasCustomHeader = pathname.startsWith('/settings/company') || (pathname.startsWith('/order/') && pathname.endsWith('/edit')) || pathname.startsWith('/order/OS-') || pathname.startsWith('/products/new') || pathname.startsWith('/clients/new');
+    const hasCustomHeader = pathname.startsWith('/settings/company') || (pathname.startsWith('/order/') && pathname.endsWith('/edit')) || pathname.startsWith('/order/OS-') || pathname.startsWith('/products/new') || pathname.startsWith('/clients/new') || pathname.startsWith('/services/new');
 
     if (hasCustomHeader) {
         return null;
     }
     
     const showBackButton = pathname.startsWith('/settings') || pathname.startsWith('/orders/new');
-    const showSearchButton = pathname.startsWith('/products');
+    const showSearchButton = pathname.startsWith('/products') || pathname.startsWith('/services');
 
     return (
         <header className="bg-blue-600 flex items-center px-4 h-14 text-white shadow-md shrink-0">

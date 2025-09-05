@@ -23,6 +23,7 @@ const NavLink = ({ href, icon: Icon, children, onClick }: { href: string; icon: 
   const isActive = pathname === href || 
                  (href === "/orders" && pathname.startsWith("/order")) || 
                  (href === "/products" && pathname.startsWith("/products")) ||
+                 (href === "/services" && pathname.startsWith("/services")) ||
                  (href === "/settings" && pathname.startsWith("/settings")) || 
                  (href === "/clients/new" && pathname.startsWith("/clients"));
 
@@ -98,7 +99,7 @@ function SidebarContent() {
         <nav className="flex flex-col px-4 space-y-1">
            <NavLink href="/clients/new" icon={Users} onClick={close}>Clientes</NavLink>
            <NavLink href="/products" icon={Box} onClick={close}>Produtos</NavLink>
-           <NavLink href="#" icon={Wrench} onClick={close}>Serviços</NavLink>
+           <NavLink href="/services" icon={Wrench} onClick={close}>Serviços</NavLink>
            <NavLink href="#" icon={Tag} onClick={close}>Categorias</NavLink>
         </nav>
         <div className="mt-auto">
