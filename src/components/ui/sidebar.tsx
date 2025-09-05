@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -19,7 +20,7 @@ import { useState, useEffect } from 'react';
 
 const NavLink = ({ href, icon: Icon, children, onClick }: { href: string; icon: React.ElementType; children: React.ReactNode, onClick?: () => void; }) => {
   const pathname = usePathname();
-  const isActive = pathname === href || (href === "/orders" && pathname.startsWith("/order")) || (href === "/settings" && pathname.startsWith("/settings"));
+  const isActive = pathname === href || (href === "/orders" && pathname.startsWith("/order")) || (href === "/settings" && pathname.startsWith("/settings")) || (href === "/clients/new" && pathname.startsWith("/clients"));
 
   return (
     <Link href={href} onClick={onClick} className={cn(
@@ -37,22 +38,25 @@ const defaultLogo = 'https://i.imgur.com/J1yJO3s.png';
 function SidebarContent() {
   const { close } = useSidebar();
   const [logoUrl, setLogoUrl] = useState(defaultLogo);
+  const [companyData, setCompanyData] = useState({ name: 'WG Diesel E Direção', email: 'wesleyasw@hotmail.com' });
 
   useEffect(() => {
-    const updateLogo = () => {
-      const savedLogo = localStorage.getItem('companyLogoUrl');
-      if (savedLogo) {
-        setLogoUrl(JSON.parse(savedLogo));
+    const updateCompanyData = () => {
+      const savedDataRaw = localStorage.getItem('companyData');
+      if (savedDataRaw) {
+        const savedData = JSON.parse(savedDataRaw);
+        setLogoUrl(savedData.logoUrl || defaultLogo);
+        setCompanyData({ name: savedData.name, email: savedData.email });
       } else {
         setLogoUrl(defaultLogo);
       }
     };
 
-    updateLogo();
+    updateCompanyData();
 
-    window.addEventListener('storage', updateLogo);
+    window.addEventListener('storage', updateCompanyData);
     return () => {
-      window.removeEventListener('storage', updateLogo);
+      window.removeEventListener('storage', updateCompanyData);
     };
   }, []);
 
@@ -60,18 +64,18 @@ function SidebarContent() {
     <>
       <div className="bg-[#0D6EFD] relative flex flex-col items-center justify-center py-6 px-4">
         <Image
-          alt="Logo WG Diesel"
-          className="w-20 h-20 object-contain z-10 rounded-full"
+          alt="Logo da Empresa"
+          className="w-20 h-20 object-contain z-10 rounded-full border-2 border-white"
           height="80"
           src={logoUrl}
           width="80"
           data-ai-hint="company logo"
         />
-        <h1 className="text-white font-semibold text-lg mt-3 z-10">
-          WG Diesel E Direção
+        <h1 className="text-white font-semibold text-lg mt-3 z-10 text-center">
+          {companyData.name}
         </h1>
         <p className="text-white text-sm mt-1 z-10">
-          wesleyasw@hotmail.com
+          {companyData.email}
         </p>
         <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
           <svg className="w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 288 192" xmlns="http://www.w3.org/2000/svg">
@@ -88,8 +92,8 @@ function SidebarContent() {
           Cadastros
         </div>
         <nav className="flex flex-col px-4 space-y-1">
-           <NavLink href="#" icon={Users} onClick={close}>Clientes</NavLink>
-           <NavLink href="#" icon={Box} onClick={close}>Produtos</NavLink>
+           <NavLink href="/clients/new" icon={Users} onClick={close}>Clientes</NavLink>
+           <NavLink href="/products/new" icon={Box} onClick={close}>Produtos</NavLink>
            <NavLink href="#" icon={Wrench} onClick={close}>Serviços</NavLink>
            <NavLink href="#" icon={Tag} onClick={close}>Categorias</NavLink>
         </nav>
