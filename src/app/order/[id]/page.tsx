@@ -144,7 +144,7 @@ export default function ServiceOrderPage() {
 
             {/* Client and OS Info */}
             <section className="flex justify-between text-[9.5px] font-semibold mb-1">
-                <div className="border-b border-black w-[60%]">
+                <div className="w-[60%]">
                     <p className="pb-[1px]">Dados do Cliente</p>
                 </div>
                 <div className="border-b border-black w-[38%]">
@@ -154,14 +154,14 @@ export default function ServiceOrderPage() {
                 </div>
             </section>
             <section className="flex justify-between text-[9.5px] mb-4">
-                <div className="w-[60%] border-b border-black pb-1"><p>{order.customerName}</p></div>
+                <div className="w-[60%] pb-1"><p>{order.customerName}</p></div>
                 <div className="w-[38%]"></div>
             </section>
 
              {/* Equipment */}
             <section className="mb-4 text-[9px]">
+                <p className="font-semibold text-center mb-1">Equipamentos</p>
                 <div className="border border-black p-1 min-h-[50px]">
-                    <p className="font-semibold border-b border-black mb-1 text-center">Equipamentos</p>
                     <div className="flex justify-between">
                         <span>Veículo: {order.equipments}</span>
                         <span>Data: {order.deliveryDate ? new Date(order.deliveryDate).toLocaleDateString() : 'N/A'}</span>
@@ -176,8 +176,8 @@ export default function ServiceOrderPage() {
             {/* Defects */}
             {reportedDefectsList.length > 0 && (
               <section className="mb-4 text-[9px]">
+                   <p className="font-semibold text-center mb-1">Defeitos relatados</p>
                   <div className="border border-black p-1 min-h-[50px]">
-                      <p className="font-semibold border-b border-black mb-1 text-center">Defeitos relatados</p>
                       {reportedDefectsList.map((defect, i) => <p key={i}>- {defect}</p>)}
                   </div>
               </section>
@@ -186,8 +186,8 @@ export default function ServiceOrderPage() {
             {/* Technical Report */}
             {technicalReportList.length > 0 && (
               <section className="mb-4 text-[9px]">
+                  <p className="font-semibold text-center mb-1">Laudo Tecnico</p>
                   <div className="border border-black p-1 min-h-[60px]">
-                      <p className="font-semibold border-b border-black mb-1 text-center">Laudo Tecnico</p>
                       {technicalReportList.map((l, i) => <p key={i}>{String(i + 1).padStart(2, '0')}: {l}</p>)}
                   </div>
               </section>
@@ -261,6 +261,5 @@ export default function ServiceOrderPage() {
       </main>
     </div>
   );
-}
 
     
