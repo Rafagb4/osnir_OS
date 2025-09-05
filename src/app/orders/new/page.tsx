@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { ServiceOrder } from '@/lib/types';
@@ -13,16 +14,25 @@ export default function NewOrderPage() {
   const router = useRouter();
 
   const handleAddOrder = (newOrderData: Omit<ServiceOrder, 'id' | 'createdAt' | 'status'>) => {
-    const newOrder: ServiceOrder = {
-      ...newOrderData,
-      id: `OS-${String(Date.now()).slice(-6)}`,
-      createdAt: new Date().toISOString(),
-      status: 'Aberta',
-    };
-    
     try {
       const existingOrdersRaw = localStorage.getItem('serviceOrders');
-      const existingOrders = existingOrdersRaw ? JSON.parse(existingOrdersRaw) : [];
+      const existingOrders = existingOrdersRaw ? JSON.parse(existingOrdersRaw) as ServiceOrder[] : [];
+
+      // Find the highest numeric ID and increment it
+      const maxId = existingOrders.reduce((max, order) => {
+        const orderIdNum = parseInt(order.id.replace('OS-', ''), 10);
+        return !isNaN(orderIdNum) && orderIdNum > max ? orderIdNum : max;
+      }, 0);
+      
+      const newId = (maxId > 0 ? maxId + 1 : 1001).toString();
+
+      const newOrder: ServiceOrder = {
+        ...newOrderData,
+        id: newId,
+        createdAt: new Date().toISOString(),
+        status: 'Aberta',
+      };
+      
       const updatedOrders = [newOrder, ...existingOrders];
       localStorage.setItem('serviceOrders', JSON.stringify(updatedOrders));
       window.dispatchEvent(new Event('storage'));

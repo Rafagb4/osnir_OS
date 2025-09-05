@@ -121,7 +121,7 @@ const services: Service[] = [
 ];
 
 
-export const getServiceOrders = (): ServiceOrder[] => serviceOrders;
+export const getServiceOrders = (): ServiceOrder[] => serviceOrders.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
 export const getTechnicians = (): Technician[] => technicians;
 export const getServiceOrderById = (id: string): ServiceOrder | undefined => serviceOrders.find(o => o.id === id);
 export const getProducts = (): Product[] => products;
