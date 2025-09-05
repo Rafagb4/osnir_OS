@@ -44,20 +44,21 @@ export default function NewOrderPage() {
   
   return (
     <div className="h-screen bg-gray-100 flex flex-col">
-       <header className="bg-white flex items-center px-6 h-16 border-b border-gray-200 no-print">
+       <header className="bg-blue-600 flex items-center px-4 h-14 border-b border-gray-200 no-print shrink-0">
         <div className="flex items-center gap-4">
-          <Button variant="outline" size="icon" asChild>
+          <Button variant="ghost" size="icon" asChild className="text-white hover:bg-blue-700 hover:text-white -ml-2">
             <Link href="/orders">
               <ArrowLeft />
             </Link>
           </Button>
-          <h1 className="text-xl font-semibold">Nova Ordem de Serviço</h1>
+          <h1 className="text-lg font-semibold text-white">Nova Ordem de Serviço</h1>
         </div>
       </header>
-      <main className="p-4 md:p-6 flex-1 overflow-y-auto">
-        <div className="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-sm">
-            <ServiceOrderForm onSubmit={handleAddOrder} />
-        </div>
+       <main className="flex-1 overflow-y-auto">
+        <ServiceOrderForm 
+            onSubmit={handleAddOrder} 
+            submitButtonText="CRIAR"
+        />
       </main>
     </div>
   );
