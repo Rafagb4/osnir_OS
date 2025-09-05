@@ -131,7 +131,7 @@ export default function ServiceOrderPage() {
                 <div className="w-[80px] h-[80px] flex-shrink-0">
                     <Image src={logoUrl} alt="Logo" width={80} height={80} className="w-full h-full object-contain" />
                 </div>
-                <div className="text-right text-[10px] leading-[1.3] font-normal max-w-[400px] space-y-px">
+                <div className="text-right text-[10px] leading-[1.4] font-normal max-w-[400px] space-y-px">
                     <p className="font-semibold text-[11px]">{companyData.name}</p>
                     <p>{companyData.owners}</p>
                     <p>{companyData.address}</p>
@@ -158,16 +158,18 @@ export default function ServiceOrderPage() {
                 <div className="w-[38%]"></div>
             </section>
 
-            {/* Equipment */}
+             {/* Equipment */}
             <section className="mb-2 text-[8.5px]">
-                <div className="border border-black p-1">
-                    <div className="flex justify-between font-semibold mb-1">
-                        <span>Equipamentos</span>
+                <div className="border border-black p-1 min-h-[50px]">
+                    <p className="font-semibold border-b border-black mb-1 text-center">Equipamentos</p>
+                    <div className="flex justify-between">
+                        <span>Veículo: {order.equipments}</span>
                         <span>Data: {order.deliveryDate ? new Date(order.deliveryDate).toLocaleDateString() : 'N/A'}</span>
                     </div>
-                    <p>Veículo: {order.equipments}</p>
-                    <p>Placa: {order.plate || 'N/A'}</p>
-                    <p>Km: {order.km || 'N/A'}</p>
+                     <div className="flex justify-between">
+                        <span>Placa: {order.plate || 'N/A'}</span>
+                        <span>Km: {order.km || 'N/A'}</span>
+                    </div>
                 </div>
             </section>
 
@@ -229,7 +231,7 @@ export default function ServiceOrderPage() {
             <section className="flex justify-between text-[8.5px] mb-2">
                 <div className="w-[60%]">
                     {order.notes && (
-                      <div className="border border-black p-1 h-full">
+                      <div className="p-1 h-full">
                         <p className="font-bold">Garantia / Observações</p>
                         <p>{order.notes}</p>
                       </div>
@@ -247,7 +249,7 @@ export default function ServiceOrderPage() {
             </section>
 
             {/* Signatures */}
-            <section className="flex justify-between text-[8.5px] mt-8">
+            <section className="flex justify-between text-[8.5px] mt-12">
                 <div className="border-t border-black w-56 pt-1 text-center">
                     <p>Assinatura do Técnico</p>
                 </div>
