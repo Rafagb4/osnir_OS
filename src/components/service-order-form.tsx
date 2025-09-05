@@ -255,7 +255,6 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                     <span>- {discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                                 </div>
                             )}
-
                         </div>
                          <div className="mt-4 flex justify-end">
                             <Button type="button" variant="link" size="sm" onClick={() => setIsDiscountDialogOpen(true)}>
