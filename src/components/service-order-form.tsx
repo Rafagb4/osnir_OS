@@ -193,13 +193,6 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 <FormMessage />
                             </FormItem>
                         )}/>
-                        <FormField control={form.control} name="customerPhone" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Telefone</FormLabel>
-                                <FormControl><Input placeholder="(XX) XXXXX-XXXX" {...field} /></FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}/>
                         <FormField control={form.control} name="status" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Status</FormLabel>
