@@ -61,7 +61,7 @@ export default function EditOrderPage() {
   
   const items = form.watch('items');
   const discount = form.watch('discount');
-  const subtotal = items.reduce((acc, item) => acc + (item.price || 0) * (item.quantity || 0), 0);
+  const subtotal = (items || []).reduce((acc, item) => acc + (item.price || 0) * (item.quantity || 0), 0);
   const total = subtotal - (discount || 0);
 
   const loadOrderFromStorage = useCallback(() => {
@@ -271,5 +271,3 @@ export default function EditOrderPage() {
     </Form>
   );
 }
-
-    
