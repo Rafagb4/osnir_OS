@@ -4,8 +4,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Client } from '@/lib/types';
 import { Input } from '@/components/ui/input';
-import { User, Search } from 'lucide-react';
+import { User, Search, Plus } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useRouter } from 'next/navigation';
+import { Button } from './ui/button';
 
 type ClientListProps = {
   onSelectClient: (client: Client) => void;
@@ -14,6 +16,7 @@ type ClientListProps = {
 export default function ClientList({ onSelectClient }: ClientListProps) {
   const [clients, setClients] = useState<Client[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const router = useRouter();
 
   const loadData = useCallback(() => {
     const savedClients = localStorage.getItem('clients');
@@ -35,7 +38,7 @@ export default function ClientList({ onSelectClient }: ClientListProps) {
   );
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full relative">
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
         <Input
@@ -46,7 +49,7 @@ export default function ClientList({ onSelectClient }: ClientListProps) {
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
-      <ScrollArea className="flex-grow">
+      <ScrollArea className="flex-grow pr-4 -mr-4">
         <ul className="divide-y divide-gray-200">
           {filteredClients.map((client) => (
             <li
@@ -70,6 +73,14 @@ export default function ClientList({ onSelectClient }: ClientListProps) {
           )}
         </ul>
       </ScrollArea>
+       <Button
+        aria-label="Cadastrar Cliente"
+        className="fixed bottom-10 right-10 bg-green-500 hover:bg-green-600 text-white rounded-full px-5 py-2 h-auto shadow-md text-base font-semibold select-none"
+        onClick={() => router.push('/clients/new')}
+      >
+        <Plus className="h-5 w-5" />
+        Cadastrar
+      </Button>
     </div>
   );
 }
