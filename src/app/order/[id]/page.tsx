@@ -1,3 +1,4 @@
+
 'use client';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
@@ -169,60 +170,69 @@ export default function ServiceOrderPage() {
             </section>
 
             {/* Defects */}
-            <section className="mb-2 text-[8.5px]">
-                <div className="border border-black p-1 min-h-[50px]">
-                    <p className="font-semibold border-b border-black mb-1 text-center">Defeitos relatados</p>
-                    {reportedDefectsList.length > 0 ? (
-                        reportedDefectsList.map((defect, i) => <p key={i}>- {defect}</p>)
-                    ) : (<p>-</p>)}
-                </div>
-            </section>
+            {reportedDefectsList.length > 0 && (
+              <section className="mb-2 text-[8.5px]">
+                  <div className="border border-black p-1 min-h-[50px]">
+                      <p className="font-semibold border-b border-black mb-1 text-center">Defeitos relatados</p>
+                      {reportedDefectsList.map((defect, i) => <p key={i}>- {defect}</p>)}
+                  </div>
+              </section>
+            )}
 
             {/* Technical Report */}
-            <section className="mb-2 text-[8.5px]">
-                <div className="border border-black p-1 min-h-[60px]">
-                    <p className="font-semibold border-b border-black mb-1 text-center">Laudo Tecnico</p>
-                    {technicalReportList.length > 0 ? (
-                        technicalReportList.map((l, i) => <p key={i}>{String(i + 1).padStart(2, '0')}: {l}</p>)
-                    ) : (<p>-</p>)}
-                </div>
-            </section>
+            {technicalReportList.length > 0 && (
+              <section className="mb-2 text-[8.5px]">
+                  <div className="border border-black p-1 min-h-[60px]">
+                      <p className="font-semibold border-b border-black mb-1 text-center">Laudo Tecnico</p>
+                      {technicalReportList.map((l, i) => <p key={i}>{String(i + 1).padStart(2, '0')}: {l}</p>)}
+                  </div>
+              </section>
+            )}
             
             {/* Items Table */}
-            <section className="mb-2 text-[8.5px]">
-                <table className="w-full border-collapse border border-black text-left">
-                    <thead>
-                        <tr>
-                            <th className="border border-black px-1 py-[2px] w-[5%]">Item</th>
-                            <th className="border border-black px-1 py-[2px]">Descrição</th>
-                            <th className="border border-black px-1 py-[2px] w-[10%] text-center">Qtd</th>
-                            <th className="border border-black px-1 py-[2px] w-[15%] text-right">Preço</th>
-                            <th className="border border-black px-1 py-[2px] w-[15%] text-right">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                       {order.items.map((item, idx) => (
-                           <tr key={idx}>
-                               <td className="border border-black px-1 py-[2px]">{idx + 1}</td>
-                               <td className="border border-black px-1 py-[2px]">{item.description}</td>
-                               <td className="border border-black px-1 py-[2px] text-center">{item.quantity}</td>
-                               <td className="border border-black px-1 py-[2px] text-right">{item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                               <td className="border border-black px-1 py-[2px] text-right">{(item.quantity * item.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                           </tr>
-                       ))}
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colSpan={4} className="border border-black px-1 py-[2px] font-semibold text-right">Total de Serviços</td>
-                            <td className="border border-black px-1 py-[2px] font-semibold text-right">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </section>
+            {order.items && order.items.length > 0 && (
+                <section className="mb-2 text-[8.5px]">
+                    <table className="w-full border-collapse border border-black text-left">
+                        <thead>
+                            <tr>
+                                <th className="border border-black px-1 py-[2px] w-[5%]">Item</th>
+                                <th className="border border-black px-1 py-[2px]">Descrição</th>
+                                <th className="border border-black px-1 py-[2px] w-[10%] text-center">Qtd</th>
+                                <th className="border border-black px-1 py-[2px] w-[15%] text-right">Preço Unit.</th>
+                                <th className="border border-black px-1 py-[2px] w-[15%] text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {order.items.map((item, idx) => (
+                            <tr key={idx}>
+                                <td className="border border-black px-1 py-[2px]">{idx + 1}</td>
+                                <td className="border border-black px-1 py-[2px]">{item.description}</td>
+                                <td className="border border-black px-1 py-[2px] text-center">{item.quantity}</td>
+                                <td className="border border-black px-1 py-[2px] text-right">{item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                                <td className="border border-black px-1 py-[2px] text-right">{(item.quantity * item.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                            </tr>
+                        ))}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colSpan={4} className="border border-black px-1 py-[2px] font-semibold text-right">Total de Itens</td>
+                                <td className="border border-black px-1 py-[2px] font-semibold text-right">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </section>
+            )}
 
              {/* Warranty & Totals */}
             <section className="flex justify-between text-[8.5px] mb-2 mt-auto">
-                <div className="w-[60%] pb-1"><p className="font-bold">Garantia</p><p>{order.notes || 'N/A'}</p></div>
+                <div className="w-[60%]">
+                    {order.notes && (
+                      <div className="border border-black p-1 h-full">
+                        <p className="font-bold">Garantia / Observações</p>
+                        <p>{order.notes}</p>
+                      </div>
+                    )}
+                </div>
                 <div className="w-[38%]">
                     <table className="w-full border-collapse border border-black">
                         <tbody>
@@ -247,6 +257,5 @@ export default function ServiceOrderPage() {
       </main>
     </div>
   );
-}
 
     
