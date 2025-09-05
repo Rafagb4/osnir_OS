@@ -67,6 +67,7 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
   const [isProductListOpen, setIsProductListOpen] = useState(false);
   const [isServiceListOpen, setIsServiceListOpen] = useState(false);
   const [isClientListOpen, setIsClientListOpen] = useState(false);
+  const [isDiscountDialogOpen, setIsDiscountDialogOpen] = useState(false);
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [isFabOpen, setIsFabOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('resumo');
@@ -241,12 +242,21 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 <span>SubTotal</span>
                                 <span>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
-                            <FormField control={form.control} name="discount" render={({ field }) => (
-                               <div className="flex justify-between font-semibold text-gray-900 items-center">
-                                    <span>Descontos</span>
-                                    <Input type="number" step="0.01" {...field} className="w-28 text-right" />
-                                </div>
-                            )}/>
+                             <div className="flex justify-between font-medium text-gray-700 items-center">
+                                <span>Descontos</span>
+                                {discount > 0 ? (
+                                    <span 
+                                        className="font-bold text-red-600 cursor-pointer"
+                                        onClick={() => setIsDiscountDialogOpen(true)}
+                                    >
+                                        - {discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                    </span>
+                                ) : (
+                                    <Button type="button" variant="link" size="sm" onClick={() => setIsDiscountDialogOpen(true)}>
+                                        Aplicar Desconto
+                                    </Button>
+                                )}
+                            </div>
                             <hr className="border-t border-gray-300 my-2" />
                              <div className="flex justify-between text-teal-500 font-semibold text-lg tracking-wide">
                                 <span>TOTAL</span>
@@ -403,6 +413,16 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
               <ServiceList onSelectService={handleSelectService} />
             </DialogContent>
        </Dialog>
+
+       <DiscountDialog
+          isOpen={isDiscountDialogOpen}
+          onOpenChange={setIsDiscountDialogOpen}
+          defaultValue={discount}
+          onSubmit={(newDiscount) => {
+              form.setValue('discount', newDiscount);
+              setIsDiscountDialogOpen(false);
+          }}
+       />
     </form>
     </Form>
   );
@@ -484,3 +504,64 @@ function ItemDialog({ isOpen, onOpenChange, onSubmit, defaultValues }: ItemDialo
     </Dialog>
   );
 }
+
+const discountSchema = z.object({
+    discount: z.coerce.number().min(0, 'O desconto não pode ser negativo.'),
+});
+type DiscountFormValues = z.infer<typeof discountSchema>;
+
+type DiscountDialogProps = {
+    isOpen: boolean;
+    onOpenChange: (isOpen: boolean) => void;
+    onSubmit: (discount: number) => void;
+    defaultValue: number;
+};
+
+function DiscountDialog({ isOpen, onOpenChange, onSubmit, defaultValue }: DiscountDialogProps) {
+    const form = useForm<DiscountFormValues>({
+        resolver: zodResolver(discountSchema),
+        defaultValues: { discount: defaultValue },
+    });
+    
+    useEffect(() => {
+        form.reset({ discount: defaultValue });
+    }, [defaultValue, form]);
+
+    const handleSubmit = (data: DiscountFormValues) => {
+        onSubmit(data.discount);
+    };
+    
+    return (
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Aplicar Desconto</DialogTitle>
+                </DialogHeader>
+                 <Form {...form}>
+                    <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                         <FormField
+                            control={form.control}
+                            name="discount"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Valor do Desconto (R$)</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" step="0.01" {...field} autoFocus/>
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="secondary">Cancelar</Button>
+                            </DialogClose>
+                            <Button type="submit">Salvar Desconto</Button>
+                        </DialogFooter>
+                    </form>
+                </Form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
