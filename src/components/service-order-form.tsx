@@ -230,40 +230,38 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                             </FormItem>
                         )}/>
                         <div className="space-y-2 mt-6">
-                            <div className="flex justify-between font-semibold text-gray-900">
+                            <div className="flex justify-between font-medium text-gray-700">
                                 <span>SubTotal</span>
                                 <span>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
                             <div className="flex justify-between font-medium text-gray-700">
-                                <span>Total de Produtos</span>
+                                <span>Produtos</span>
                                 <span>{productsTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
                             <div className="flex justify-between font-medium text-gray-700">
-                                <span>Total de Serviços</span>
+                                <span>Serviços</span>
                                 <span>{servicesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
-                            <div className="flex justify-between font-medium text-gray-700 items-center">
-                                <span>Descontos</span>
-                                {discount > 0 ? (
-                                    <span 
-                                        className="font-bold text-red-600 cursor-pointer"
-                                        onClick={() => setIsDiscountDialogOpen(true)}
-                                    >
-                                        - {discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                                    </span>
-                                ) : (
-                                    <Button type="button" variant="link" size="sm" onClick={() => setIsDiscountDialogOpen(true)}>
-                                        Aplicar Desconto
-                                    </Button>
-                                )}
-                            </div>
+                            
                             <hr className="border-t border-gray-300 my-2" />
+                            
                              <div className="flex justify-between text-teal-500 font-semibold text-lg tracking-wide">
                                 <span>TOTAL</span>
                                 <span>{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
-                        </div>
+                             {discount > 0 && (
+                                <div className="flex justify-between font-medium text-red-600">
+                                    <span>Desconto Aplicado</span>
+                                    <span>- {discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                                </div>
+                            )}
 
+                        </div>
+                         <div className="mt-4 flex justify-end">
+                            <Button type="button" variant="link" size="sm" onClick={() => setIsDiscountDialogOpen(true)}>
+                                {discount > 0 ? 'Editar Desconto' : 'Aplicar Desconto'}
+                            </Button>
+                        </div>
                     </div>
                 </TabsContent>
 
@@ -565,3 +563,4 @@ function DiscountDialog({ isOpen, onOpenChange, onSubmit, defaultValue }: Discou
     );
 }
 
+    
