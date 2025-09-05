@@ -6,7 +6,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import type { ServiceOrder } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, MoreVertical, Trash2, Check } from 'lucide-react';
+import { ArrowLeft, MoreVertical, Trash2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -123,8 +123,8 @@ export default function EditOrderPage() {
            Editar Ordem de Serviço
           </h1>
           <div className="flex items-center space-x-1">
-             <Button variant="ghost" size="icon" onClick={() => formRef.current?.submit()} className="text-white hover:bg-blue-700 hover:text-white">
-                <Check />
+             <Button variant="ghost" onClick={() => formRef.current?.submit()} className="text-white hover:bg-blue-700 hover:text-white font-semibold">
+                Salvar
              </Button>
             <AlertDialog>
                 <DropdownMenu>
