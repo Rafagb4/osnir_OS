@@ -2,11 +2,11 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import type { ServiceOrder } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, MoreVertical, Trash2 } from 'lucide-react';
+import { ArrowLeft, MoreVertical, Trash2, Check } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +24,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import ServiceOrderForm from '@/components/service-order-form';
+import ServiceOrderForm, { type ServiceOrderFormHandle } from '@/components/service-order-form';
 
 export default function EditOrderPage() {
   const params = useParams();
@@ -33,6 +33,7 @@ export default function EditOrderPage() {
   const id = params.id as string;
   
   const [order, setOrder] = useState<ServiceOrder | null>(null);
+  const formRef = useRef<ServiceOrderFormHandle>(null);
 
   const loadOrderFromStorage = useCallback(() => {
     const savedOrdersRaw = localStorage.getItem('serviceOrders');
@@ -121,7 +122,10 @@ export default function EditOrderPage() {
           <h1 className="font-semibold text-lg sm:text-xl leading-none select-none">
            Editar Ordem de Serviço
           </h1>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1">
+             <Button variant="ghost" size="icon" onClick={() => formRef.current?.submit()} className="text-white hover:bg-blue-700 hover:text-white">
+                <Check />
+             </Button>
             <AlertDialog>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -157,9 +161,11 @@ export default function EditOrderPage() {
       </header>
        <main className="flex-1 overflow-y-auto">
           <ServiceOrderForm
+            ref={formRef}
             onSubmit={handleSave}
             initialData={order}
             submitButtonText="SALVAR"
+            hideSubmitButton
           />
        </main>
     </div>

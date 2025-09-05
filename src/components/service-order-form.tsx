@@ -14,7 +14,7 @@ import { Plus, Minus, X, Wrench, Box, UserPlus, Search } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useImperativeHandle, forwardRef, useRef } from 'react';
 import ProductList from './product-list';
 import ServiceList from './service-list';
 import ClientList from './client-list';
@@ -48,13 +48,19 @@ type EditOrderFormValues = z.infer<typeof formSchema>;
 type ItemFormValues = z.infer<typeof itemSchema>;
 
 
-type ServiceOrderFormProps = {
+export type ServiceOrderFormProps = {
   onSubmit: (data: Omit<ServiceOrder, 'id' | 'createdAt' | 'status'>) => void;
   initialData?: ServiceOrder;
   submitButtonText: string;
+  hideSubmitButton?: boolean;
 };
 
-export default function ServiceOrderForm({ onSubmit, initialData, submitButtonText }: ServiceOrderFormProps) {
+export type ServiceOrderFormHandle = {
+  submit: () => void;
+};
+
+const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProps>(
+  ({ onSubmit, initialData, submitButtonText, hideSubmitButton = false }, ref) => {
   const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
   const [isProductListOpen, setIsProductListOpen] = useState(false);
   const [isServiceListOpen, setIsServiceListOpen] = useState(false);
@@ -84,6 +90,12 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
       reportedDefects: '',
     },
   });
+  
+  useImperativeHandle(ref, () => ({
+    submit: () => {
+      form.handleSubmit(onFormSubmit)();
+    }
+  }));
 
   useEffect(() => {
     if (initialData) {
@@ -338,11 +350,13 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
             </div>
         )}
 
-        <div className="bg-white border-t p-4 mt-auto">
-             <Button type="submit" className="w-full" size="lg">
-                {submitButtonText}
-            </Button>
-        </div>
+        {!hideSubmitButton && (
+          <div className="bg-white border-t p-4 mt-auto">
+              <Button type="submit" className="w-full" size="lg">
+                  {submitButtonText}
+              </Button>
+          </div>
+        )}
 
        {isItemDialogOpen && <ItemDialog
         isOpen={isItemDialogOpen}
@@ -380,7 +394,10 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
     </form>
     </Form>
   );
-}
+});
+ServiceOrderForm.displayName = 'ServiceOrderForm';
+export default ServiceOrderForm;
+
 
 type ItemDialogProps = {
   isOpen: boolean;
