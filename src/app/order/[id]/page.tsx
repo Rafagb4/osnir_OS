@@ -222,7 +222,7 @@ export default function ServiceOrderPage() {
 
              {/* Warranty & Totals */}
             <section className="flex justify-between text-[8.5px] mb-2 mt-auto">
-                <div className="w-[60%] border-b border-black pb-1"><p className="font-bold">Garantia</p><p>{order.notes || 'N/A'}</p></div>
+                <div className="w-[60%] pb-1"><p className="font-bold">Garantia</p><p>{order.notes || 'N/A'}</p></div>
                 <div className="w-[38%]">
                     <table className="w-full border-collapse border border-black">
                         <tbody>
@@ -235,7 +235,7 @@ export default function ServiceOrderPage() {
             </section>
 
             {/* Signatures */}
-            <section className="flex justify-between text-[8.5px] mt-16">
+            <section className="flex justify-between text-[8.5px] mt-8">
                 <div className="border-t border-black w-56 pt-1 text-center">
                     <p>Assinatura do Técnico</p>
                 </div>
