@@ -34,6 +34,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import Link from 'next/link';
 
 
 const itemSchema = z.object({
@@ -341,21 +342,15 @@ export default function EditOrderPage() {
                               >
                                 <List/>
                               </Button>
-                              <Button
-                                type="button"
-                                className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
-                                size="icon"
-                                onClick={handleAddNewItem}
-                              >
-                                <Box/>
+                              <Button asChild type="button" className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100" size="icon">
+                                <Link href="/products">
+                                  <Box/>
+                                </Link>
                               </Button>
-                              <Button
-                                type="button"
-                                className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
-                                size="icon"
-                                onClick={handleAddNewItem}
-                              >
-                                <Wrench/>
+                              <Button asChild type="button" className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100" size="icon">
+                                <Link href="/services">
+                                  <Wrench/>
+                                </Link>
                               </Button>
                           </div>
                         )}
