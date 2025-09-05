@@ -144,9 +144,11 @@ export default function ServiceOrderPage() {
 
             {/* Client and OS Info */}
              <section className="flex justify-between text-[9.5px] font-semibold mb-4">
-                <div className="w-[60%] border-t border-b border-black py-1">
-                    <p className="pb-[1px]">Dados do Cliente</p>
-                    <p className="font-normal">{order.customerName}</p>
+                <div className="w-[60%]">
+                    <div className="border-t border-b border-black py-1">
+                        <p>Dados do Cliente</p>
+                    </div>
+                    <p className="font-normal mt-1">{order.customerName}</p>
                 </div>
                 <div className="w-[38%] border-t border-b border-black">
                     <p className="border-b border-black py-1">Numero da OS <span className="float-right">#{order.id}</span></p>
@@ -228,20 +230,25 @@ export default function ServiceOrderPage() {
             <section className="flex justify-between text-[9px] mb-4">
                 <div className="w-[60%]">
                     {order.notes && (
-                      <div className="h-full">
+                      <div>
                         <p className="font-bold">Garantia / Observações</p>
                         <p>{order.notes}</p>
                       </div>
                     )}
                 </div>
-                <div className="w-[38%]">
-                    <table className="w-full border-collapse border border-black">
-                        <tbody>
-                            <tr><td className="border border-black px-1 py-[2px] font-semibold w-[60%]">Subtotal</td><td className="border border-black px-1 py-[2px] text-right w-[40%]">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
-                            <tr><td className="border border-black px-1 py-[2px] font-semibold">Descontos</td><td className="border border-black px-1 py-[2px] text-right">{(order.discount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
-                            <tr><td className="border border-black px-1 py-[2px] font-semibold">Total</td><td className="border border-black px-1 py-[2px] text-right font-bold">{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
-                        </tbody>
-                    </table>
+                <div className="w-[38%] font-semibold">
+                    <div className="flex justify-between border-t border-b border-black py-1">
+                        <span>Subtotal</span>
+                        <span>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-black py-1">
+                        <span>Descontos</span>
+                        <span>{(order.discount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                    </div>
+                     <div className="flex justify-between border-b border-black py-1 font-bold">
+                        <span>Total</span>
+                        <span>{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                    </div>
                 </div>
             </section>
 
