@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { ServiceOrder } from '@/lib/types';
@@ -45,7 +46,7 @@ export default function Dashboard({ initialOrders }: DashboardProps) {
       acc[status] = { count: 0, value: 0 };
     }
     acc[status].count++;
-    acc[status].value += order.items.reduce((total, item) => total + item.price * item.quantity, 0) - order.discount;
+    acc[status].value += order.items.reduce((total, item) => total + item.price * item.quantity, 0) - (order.discount || 0);
     return acc;
   }, {} as Record<string, { count: number, value: number }>);
 
@@ -63,9 +64,9 @@ export default function Dashboard({ initialOrders }: DashboardProps) {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
           <StatCard icon={ClipboardList} value={totalOrders} label="OS" color="text-white" bgColor="bg-teal-700" href="/orders" />
-          <StatCard icon={Users} value={totalCustomers} label="Clientes" color="text-white" bgColor="bg-blue-500" href="#" />
-          <StatCard icon={Wrench} value={totalServices} label="Serviços" color="text-white" bgColor="bg-orange-400" href="#" />
-          <StatCard icon={Box} value="N/A" label="Produtos" color="text-white" bgColor="bg-red-500" href="#" />
+          <StatCard icon={Users} value={totalCustomers} label="Clientes" color="text-white" bgColor="bg-blue-500" href="/clients/new" />
+          <StatCard icon={Wrench} value={totalServices} label="Serviços" color="text-white" bgColor="bg-orange-400" href="/services" />
+          <StatCard icon={Box} value="N/A" label="Produtos" color="text-white" bgColor="bg-red-500" href="/products" />
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
