@@ -1,5 +1,6 @@
 
-export type ServiceOrderStatus = 'Aberta' | 'Agendada' | 'Em Progresso' | 'Concluída' | 'Finalizado';
+
+export type ServiceOrderStatus = 'Aberta' | 'Agendada' | 'Em Progresso' | 'Concluída' | 'Finalizado' | 'Em Orçamento';
 export type ServiceOrderUrgency = 'Alta' | 'Média' | 'Baixa';
 
 export type ServiceOrderItem = {
@@ -35,3 +36,5 @@ export type Technician = {
   skills: string[];
   location: string;
 };
+
+    

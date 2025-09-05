@@ -21,7 +21,7 @@ const formSchema = z.object({
   id: z.string(),
   customerName: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres.'),
   customerPhone: z.string().min(10, 'O número de telefone parece muito curto.'),
-  status: z.enum(['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado']),
+  status: z.enum(['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado', 'Em Orçamento']),
   createdAt: z.string(),
   deliveryDate: z.string().optional(),
   equipments: z.string().min(1, 'Equipamentos é obrigatório.'),
@@ -58,6 +58,11 @@ export default function EditOrderPage() {
     control: form.control,
     name: "items"
   });
+  
+  const items = form.watch('items');
+  const discount = form.watch('discount');
+  const subtotal = items.reduce((acc, item) => acc + (item.price || 0) * (item.quantity || 0), 0);
+  const total = subtotal - (discount || 0);
 
   const loadOrderFromStorage = useCallback(() => {
     const savedOrdersRaw = localStorage.getItem('serviceOrders');
@@ -70,6 +75,7 @@ export default function EditOrderPage() {
           ...foundOrder,
           deliveryDate: foundOrder.deliveryDate ? foundOrder.deliveryDate.split('T')[0] : '',
           createdAt: foundOrder.createdAt ? foundOrder.createdAt.split('T')[0] : '',
+          status: foundOrder.status || 'Aberta', // Set default status if undefined
         });
       }
     }
@@ -142,39 +148,64 @@ export default function EditOrderPage() {
 
         <Tabs defaultValue="resumo" className="w-full">
             <TabsList className="w-full justify-around rounded-none border-b">
-                <TabsTrigger value="resumo" className="text-xs sm:text-sm">RESUMO</TabsTrigger>
-                <TabsTrigger value="items" className="text-xs sm:text-sm">ITENS</TabsTrigger>
-                <TabsTrigger value="equipamentos" className="text-xs sm:text-sm">DETALHES</TabsTrigger>
+                <TabsTrigger value="resumo" className="text-xs sm:text-sm uppercase tracking-widest">RESUMO</TabsTrigger>
+                <TabsTrigger value="items" className="text-xs sm:text-sm uppercase tracking-widest">ITENS</TabsTrigger>
+                <TabsTrigger value="detalhes" className="text-xs sm:text-sm uppercase tracking-widest">DETALHES</TabsTrigger>
             </TabsList>
             
             <main className="px-4 sm:px-6 py-4 space-y-4 max-w-2xl mx-auto">
                  <TabsContent value="resumo">
-                     <Card>
-                        <CardContent className="p-6 space-y-4">
-                            <FormField control={form.control} name="customerName" render={({ field }) => (
-                                <FormItem><FormLabel>Nome do Cliente</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                    <div className="space-y-4">
+                        <FormField control={form.control} name="customerName" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Cliente</FormLabel>
+                                <FormControl><Input {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}/>
+                        <FormField control={form.control} name="status" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Status</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="Aberta">Aberta</SelectItem>
+                                        <SelectItem value="Agendada">Agendada</SelectItem>
+                                        <SelectItem value="Em Progresso">Em Progresso</SelectItem>
+                                        <SelectItem value="Concluída">Concluída</SelectItem>
+                                        <SelectItem value="Finalizado">Finalizado</SelectItem>
+                                        <SelectItem value="Em Orçamento">Em Orçamento</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}/>
+                         <FormField control={form.control} name="createdAt" render={({ field }) => (
+                            <FormItem className="w-44">
+                                <FormLabel>Data da OS</FormLabel>
+                                <FormControl><Input type="date" {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}/>
+                        <div className="space-y-2 mt-6">
+                            <div className="flex justify-between font-semibold text-gray-900">
+                                <span>SubTotal</span>
+                                <span>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                            </div>
+                            <FormField control={form.control} name="discount" render={({ field }) => (
+                               <div className="flex justify-between font-semibold text-gray-900 items-center">
+                                    <span>Descontos</span>
+                                    <Input type="number" step="0.01" {...field} className="w-28 text-right" />
+                                </div>
                             )}/>
-                             <FormField control={form.control} name="customerPhone" render={({ field }) => (
-                                <FormItem><FormLabel>Telefone</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                            )}/>
-                            <FormField control={form.control} name="status" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Status</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                                        <SelectContent>
-                                            <SelectItem value="Aberta">Aberta</SelectItem>
-                                            <SelectItem value="Agendada">Agendada</SelectItem>
-                                            <SelectItem value="Em Progresso">Em Progresso</SelectItem>
-                                            <SelectItem value="Concluída">Concluída</SelectItem>
-                                            <SelectItem value="Finalizado">Finalizado</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                        </CardContent>
-                     </Card>
+                            <hr className="border-t border-gray-300 my-2" />
+                             <div className="flex justify-between text-teal-500 font-semibold text-lg tracking-wide">
+                                <span>TOTAL</span>
+                                <span>{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                            </div>
+                        </div>
+
+                    </div>
                 </TabsContent>
 
                 <TabsContent value="items">
@@ -189,10 +220,10 @@ export default function EditOrderPage() {
                                             <FormItem><FormLabel className="text-xs">Descrição</FormLabel><FormControl><Input placeholder="Descrição do item" {...field} /></FormControl><FormMessage /></FormItem>
                                         )}/>
                                         <FormField control={form.control} name={`items.${index}.quantity`} render={({ field }) => (
-                                            <FormItem><FormLabel className="text-xs">Qtd.</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                                            <FormItem><FormLabel className="text-xs">Qtd.</FormLabel><FormControl><Input type="number" {...field} className="w-20"/></FormControl><FormMessage /></FormItem>
                                         )}/>
                                         <FormField control={form.control} name={`items.${index}.price`} render={({ field }) => (
-                                            <FormItem><FormLabel className="text-xs">Preço</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
+                                            <FormItem><FormLabel className="text-xs">Preço</FormLabel><FormControl><Input type="number" step="0.01" {...field} className="w-24"/></FormControl><FormMessage /></FormItem>
                                         )}/>
                                         <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}><Trash2 className="h-4 w-4" /></Button>
                                     </div>
@@ -209,25 +240,16 @@ export default function EditOrderPage() {
                      </Card>
                 </TabsContent>
 
-                <TabsContent value="equipamentos">
+                <TabsContent value="detalhes">
                     <Card>
                         <CardContent className="p-6 space-y-4">
-                            <div className="flex justify-center space-x-4">
-                                <FormField control={form.control} name="createdAt" render={({ field }) => (
-                                    <FormItem className="flex-1">
-                                        <FormLabel className="text-center block">Data de Recebimento</FormLabel>
-                                        <FormControl><Input type="date" {...field} className="text-center"/></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}/>
-                                <FormField control={form.control} name="deliveryDate" render={({ field }) => (
-                                    <FormItem className="flex-1">
-                                        <FormLabel className="text-center block">Data de Entrega</FormLabel>
-                                        <FormControl><Input type="date" {...field} className="text-center"/></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}/>
-                            </div>
+                             <FormField control={form.control} name="deliveryDate" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Data de Entrega</FormLabel>
+                                    <FormControl><Input type="date" {...field} className="w-44"/></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}/>
                             <FormField control={form.control} name="equipments" render={({ field }) => (
                                 <FormItem><FormLabel>Equipamentos</FormLabel><FormControl><Textarea rows={3} placeholder="Equipamentos" {...field} /></FormControl><FormMessage /></FormItem>
                             )}/>
@@ -249,3 +271,5 @@ export default function EditOrderPage() {
     </Form>
   );
 }
+
+    
