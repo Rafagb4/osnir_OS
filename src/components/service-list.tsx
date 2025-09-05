@@ -5,8 +5,10 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Service } from '@/lib/types';
 import { getServices } from '@/lib/data';
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useRouter } from 'next/navigation';
+import { Button } from './ui/button';
 
 type ServiceListProps = {
   onSelectService: (service: Service) => void;
@@ -15,6 +17,7 @@ type ServiceListProps = {
 export default function ServiceList({ onSelectService }: ServiceListProps) {
   const [services, setServices] = useState<Service[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const router = useRouter();
 
   const loadData = useCallback(() => {
     const savedServices = localStorage.getItem('services');
@@ -40,7 +43,7 @@ export default function ServiceList({ onSelectService }: ServiceListProps) {
   );
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full relative">
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
         <Input
@@ -51,7 +54,7 @@ export default function ServiceList({ onSelectService }: ServiceListProps) {
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
-      <ScrollArea className="flex-grow -mr-6 pr-6">
+      <ScrollArea className="flex-grow -mr-4 pr-4">
         <ul className="divide-y divide-gray-200">
           {filteredServices.map((service) => (
             <li
@@ -72,6 +75,14 @@ export default function ServiceList({ onSelectService }: ServiceListProps) {
           )}
         </ul>
       </ScrollArea>
+       <Button
+        aria-label="Cadastrar Serviço"
+        className="absolute bottom-4 right-4 bg-green-500 hover:bg-green-600 text-white rounded-full px-5 py-2 h-auto shadow-md text-base font-semibold select-none"
+        onClick={() => router.push('/services/new')}
+      >
+        <Plus className="h-5 w-5" />
+        Cadastrar
+      </Button>
     </div>
   );
 }

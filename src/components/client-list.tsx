@@ -49,7 +49,7 @@ export default function ClientList({ onSelectClient }: ClientListProps) {
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
-      <ScrollArea className="flex-grow -mr-6 pr-6">
+      <ScrollArea className="flex-grow -mr-4 pr-4">
         <ul className="divide-y divide-gray-200">
           {filteredClients.map((client) => (
             <li
@@ -75,7 +75,7 @@ export default function ClientList({ onSelectClient }: ClientListProps) {
       </ScrollArea>
        <Button
         aria-label="Cadastrar Cliente"
-        className="fixed bottom-10 right-10 bg-green-500 hover:bg-green-600 text-white rounded-full px-5 py-2 h-auto shadow-md text-base font-semibold select-none"
+        className="absolute bottom-4 right-4 bg-green-500 hover:bg-green-600 text-white rounded-full px-5 py-2 h-auto shadow-md text-base font-semibold select-none"
         onClick={() => router.push('/clients/new')}
       >
         <Plus className="h-5 w-5" />
