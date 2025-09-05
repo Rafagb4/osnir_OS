@@ -125,7 +125,7 @@ export default function ServiceOrderPage() {
       </header>
 
       <main className="p-4 md:p-8">
-        <div className="print-container a4-paper mx-auto bg-white p-[12mm] text-black flex flex-col">
+        <div className="print-container a4-paper mx-auto bg-white p-[12mm] text-black">
             {/* Header */}
             <header className="flex justify-between items-center mb-2">
                 <div className="w-[80px] h-[80px] flex-shrink-0">
@@ -226,7 +226,7 @@ export default function ServiceOrderPage() {
             )}
 
              {/* Warranty & Totals */}
-            <section className="flex justify-between text-[8.5px] mb-2 mt-auto">
+            <section className="flex justify-between text-[8.5px] mb-2">
                 <div className="w-[60%]">
                     {order.notes && (
                       <div className="border border-black p-1 h-full">
@@ -247,7 +247,7 @@ export default function ServiceOrderPage() {
             </section>
 
             {/* Signatures */}
-            <section className="flex justify-between text-[8.5px] mt-8">
+            <section className="flex justify-between text-[8.5px] mt-4">
                 <div className="border-t border-black w-56 pt-1 text-center">
                     <p>Assinatura do Técnico</p>
                 </div>
@@ -259,5 +259,3 @@ export default function ServiceOrderPage() {
       </main>
     </div>
   );
-
-    
