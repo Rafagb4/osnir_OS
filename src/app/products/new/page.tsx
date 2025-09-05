@@ -11,6 +11,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
+import type { Product } from '@/lib/types';
 
 const productSchema = z.object({
   description: z.string().min(1, 'Descrição é obrigatória.'),
@@ -25,6 +27,7 @@ type ProductFormValues = z.infer<typeof productSchema>;
 
 export default function AddProductPage() {
   const router = useRouter();
+  const { toast } = useToast();
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -45,9 +48,31 @@ export default function AddProductPage() {
 
 
   const handleSubmit = (values: ProductFormValues) => {
-    console.log(values);
-    // TODO: Implementar a lógica de salvar o produto
-    router.back();
+    try {
+      const newProduct: Product = {
+        ...values,
+        id: `P-${Date.now()}`,
+      };
+
+      const existingProductsRaw = localStorage.getItem('products');
+      const existingProducts = existingProductsRaw ? JSON.parse(existingProductsRaw) : [];
+      const updatedProducts = [newProduct, ...existingProducts];
+      localStorage.setItem('products', JSON.stringify(updatedProducts));
+      window.dispatchEvent(new Event('storage'));
+
+      toast({
+        title: 'Sucesso!',
+        description: 'Novo produto adicionado.',
+      });
+      router.push('/products');
+    } catch (error) {
+      console.error("Failed to save new product:", error);
+      toast({
+        variant: "destructive",
+        title: "Erro ao Salvar",
+        description: "Não foi possível salvar o novo produto.",
+      });
+    }
   };
 
   return (
