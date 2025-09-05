@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,9 +31,9 @@ const formSchema = z.object({
   status: z.enum(['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado', 'Em Orçamento']),
   createdAt: z.string(),
   deliveryDate: z.string().optional(),
-  equipments: z.string().min(1, 'Equipamentos é obrigatório.'),
+  equipments: z.string().optional(),
   reportedDefects: z.string().optional(),
-  description: z.string().min(10, 'Forneça um relatório técnico detalhado.'), // Laudo Técnico
+  description: z.string().optional(), // Laudo Técnico
   notes: z.string().optional(), // Garantia
   items: z.array(itemSchema).min(1, 'Pelo menos um item de serviço é necessário.'),
   discount: z.coerce.number().min(0, 'O desconto não pode ser negativo.').default(0),
@@ -409,3 +410,5 @@ function ItemDialog({ isOpen, onOpenChange, onSubmit, defaultValues }: ItemDialo
     </Dialog>
   );
 }
+
+    
