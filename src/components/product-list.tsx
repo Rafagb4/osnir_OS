@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -50,7 +51,7 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
-      <ScrollArea className="flex-grow">
+      <ScrollArea className="flex-grow -mr-6 pr-6">
         <ul className="divide-y divide-gray-200">
           {filteredProducts.map((product) => (
             <li

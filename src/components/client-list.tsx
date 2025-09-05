@@ -49,7 +49,7 @@ export default function ClientList({ onSelectClient }: ClientListProps) {
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
-      <ScrollArea className="flex-grow pr-4 -mr-4">
+      <ScrollArea className="flex-grow -mr-6 pr-6">
         <ul className="divide-y divide-gray-200">
           {filteredClients.map((client) => (
             <li
