@@ -85,20 +85,20 @@ export default function AddProductPage() {
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormControl>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Categoria" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="cat1">Categoria 1</SelectItem>
-                          <SelectItem value="cat2">Categoria 2</SelectItem>
-                          <SelectItem value="cat3">Categoria 3</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage className="text-xs" />
-                    <p className="text-xs text-gray-500 mt-0.5">Obrigatório*</p>
+                     <FormControl>
+                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                         <SelectTrigger>
+                           <SelectValue placeholder="Categoria" />
+                         </SelectTrigger>
+                         <SelectContent>
+                           <SelectItem value="Geral">Geral</SelectItem>
+                           <SelectItem value="Peças">Peças</SelectItem>
+                           <SelectItem value="Óleos">Óleos</SelectItem>
+                         </SelectContent>
+                       </Select>
+                     </FormControl>
+                     <FormMessage className="text-xs" />
+                     <p className="text-xs text-gray-500 mt-0.5">Obrigatório*</p>
                   </FormItem>
                 )}
               />

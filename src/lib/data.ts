@@ -1,4 +1,5 @@
-import type { ServiceOrder, Technician } from './types';
+
+import type { ServiceOrder, Technician, Product } from './types';
 
 const serviceOrders: ServiceOrder[] = [
   {
@@ -91,6 +92,17 @@ const technicians: Technician[] = [
   },
 ];
 
+const products: Product[] = [
+  { id: 'P-001', description: '08 lâmpadas baú/02 lâmpadas do farol/04 lentes', category: 'Geral', unit: 'UNID', purchasePrice: 300, salePrice: 366.00 },
+  { id: 'P-002', description: '6 Prisioneiros', category: 'Geral', unit: 'UNID', purchasePrice: 15, salePrice: 20.00 },
+  { id: 'P-003', description: 'Abel de vedação', category: 'Geral', unit: 'UNID', purchasePrice: 0, salePrice: 0.00 },
+  { id: 'P-004', description: 'Abracadeira de 3 canos injetores', category: 'Geral', unit: 'UNID', purchasePrice: 8, salePrice: 11.00 },
+  { id: 'P-005', description: 'Abracadeira de mangueira', category: 'Geral', unit: 'UNID', purchasePrice: 3, salePrice: 4.50 },
+  { id: 'P-006', description: 'ABRAÇADEIRA AÇO ROSCA SEM FIM 13X19X14', category: 'Geral', unit: 'UNID', purchasePrice: 5, salePrice: 7.00 },
+];
+
+
 export const getServiceOrders = (): ServiceOrder[] => serviceOrders;
 export const getTechnicians = (): Technician[] => technicians;
 export const getServiceOrderById = (id: string): ServiceOrder | undefined => serviceOrders.find(o => o.id === id);
+export const getProducts = (): Product[] => products;

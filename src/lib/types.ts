@@ -39,4 +39,13 @@ export type Technician = {
   location: string;
 };
 
+export type Product = {
+  id: string;
+  description: string;
+  category: string;
+  unit: string;
+  purchasePrice: number;
+  salePrice: number;
+  notes?: string;
+};
     

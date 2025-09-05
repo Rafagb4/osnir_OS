@@ -20,7 +20,11 @@ import { useState, useEffect } from 'react';
 
 const NavLink = ({ href, icon: Icon, children, onClick }: { href: string; icon: React.ElementType; children: React.ReactNode, onClick?: () => void; }) => {
   const pathname = usePathname();
-  const isActive = pathname === href || (href === "/orders" && pathname.startsWith("/order")) || (href === "/settings" && pathname.startsWith("/settings")) || (href === "/clients/new" && pathname.startsWith("/clients"));
+  const isActive = pathname === href || 
+                 (href === "/orders" && pathname.startsWith("/order")) || 
+                 (href === "/products" && pathname.startsWith("/products")) ||
+                 (href === "/settings" && pathname.startsWith("/settings")) || 
+                 (href === "/clients/new" && pathname.startsWith("/clients"));
 
   return (
     <Link href={href} onClick={onClick} className={cn(
@@ -93,7 +97,7 @@ function SidebarContent() {
         </div>
         <nav className="flex flex-col px-4 space-y-1">
            <NavLink href="/clients/new" icon={Users} onClick={close}>Clientes</NavLink>
-           <NavLink href="/products/new" icon={Box} onClick={close}>Produtos</NavLink>
+           <NavLink href="/products" icon={Box} onClick={close}>Produtos</NavLink>
            <NavLink href="#" icon={Wrench} onClick={close}>Serviços</NavLink>
            <NavLink href="#" icon={Tag} onClick={close}>Categorias</NavLink>
         </nav>
