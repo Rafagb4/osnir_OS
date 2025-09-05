@@ -128,11 +128,11 @@ export default function ServiceOrderPage() {
         <div className="print-container a4-paper mx-auto bg-white p-[12mm] text-black">
             {/* Header */}
             <header className="flex justify-between items-center mb-2">
-                <div className="w-[80px] h-[80px] flex-shrink-0">
-                    <Image src={logoUrl} alt="Logo" width={80} height={80} className="w-full h-full object-contain" />
+                <div className="w-[90px] h-[90px] flex-shrink-0">
+                    <Image src={logoUrl} alt="Logo" width={90} height={90} className="w-full h-full object-contain" />
                 </div>
-                <div className="text-right text-[10px] leading-[1.4] font-normal max-w-[400px] space-y-px">
-                    <p className="font-semibold text-[11px]">{companyData.name}</p>
+                <div className="text-right text-[10.5px] leading-[1.5] font-normal max-w-[400px] space-y-px">
+                    <p className="font-semibold text-[11.5px]">{companyData.name}</p>
                     <p>{companyData.owners}</p>
                     <p>{companyData.address}</p>
                     <p>{companyData.mobile} / {companyData.email}</p>
@@ -140,10 +140,10 @@ export default function ServiceOrderPage() {
                 </div>
             </header>
             <hr className="border-black border-t-[1.5px] mb-2"/>
-            <h2 className="text-center font-bold text-[12px] mb-2">ORDEM DE SERVIÇO</h2>
+            <h2 className="text-center font-bold text-[12.5px] mb-2">ORDEM DE SERVIÇO</h2>
 
             {/* Client and OS Info */}
-            <section className="flex justify-between text-[9px] font-semibold mb-1">
+            <section className="flex justify-between text-[9.5px] font-semibold mb-1">
                 <div className="border-b border-black w-[60%]">
                     <p className="pb-[1px]">Dados do Cliente</p>
                 </div>
@@ -153,13 +153,13 @@ export default function ServiceOrderPage() {
                     <p className="pb-[1px]">Status <span className="float-right font-bold">{order.status}</span></p>
                 </div>
             </section>
-            <section className="flex justify-between text-[9px] mb-2">
+            <section className="flex justify-between text-[9.5px] mb-4">
                 <div className="w-[60%] border-b border-black pb-1"><p>{order.customerName}</p></div>
                 <div className="w-[38%]"></div>
             </section>
 
              {/* Equipment */}
-            <section className="mb-2 text-[8.5px]">
+            <section className="mb-4 text-[9px]">
                 <div className="border border-black p-1 min-h-[50px]">
                     <p className="font-semibold border-b border-black mb-1 text-center">Equipamentos</p>
                     <div className="flex justify-between">
@@ -175,7 +175,7 @@ export default function ServiceOrderPage() {
 
             {/* Defects */}
             {reportedDefectsList.length > 0 && (
-              <section className="mb-2 text-[8.5px]">
+              <section className="mb-4 text-[9px]">
                   <div className="border border-black p-1 min-h-[50px]">
                       <p className="font-semibold border-b border-black mb-1 text-center">Defeitos relatados</p>
                       {reportedDefectsList.map((defect, i) => <p key={i}>- {defect}</p>)}
@@ -185,7 +185,7 @@ export default function ServiceOrderPage() {
 
             {/* Technical Report */}
             {technicalReportList.length > 0 && (
-              <section className="mb-2 text-[8.5px]">
+              <section className="mb-4 text-[9px]">
                   <div className="border border-black p-1 min-h-[60px]">
                       <p className="font-semibold border-b border-black mb-1 text-center">Laudo Tecnico</p>
                       {technicalReportList.map((l, i) => <p key={i}>{String(i + 1).padStart(2, '0')}: {l}</p>)}
@@ -195,7 +195,7 @@ export default function ServiceOrderPage() {
             
             {/* Items Table */}
             {order.items && order.items.length > 0 && (
-                <section className="mb-2 text-[8.5px]">
+                <section className="mb-4 text-[9px]">
                     <table className="w-full border-collapse border border-black text-left">
                         <thead>
                             <tr>
@@ -228,7 +228,7 @@ export default function ServiceOrderPage() {
             )}
 
              {/* Warranty & Totals */}
-            <section className="flex justify-between text-[8.5px] mb-2">
+            <section className="flex justify-between text-[9px] mb-4">
                 <div className="w-[60%]">
                     {order.notes && (
                       <div className="p-1 h-full">
@@ -249,7 +249,7 @@ export default function ServiceOrderPage() {
             </section>
 
             {/* Signatures */}
-            <section className="flex justify-between text-[8.5px] mt-12">
+            <section className="flex justify-between text-[9px] mt-16">
                 <div className="border-t border-black w-56 pt-1 text-center">
                     <p>Assinatura do Técnico</p>
                 </div>
@@ -261,3 +261,6 @@ export default function ServiceOrderPage() {
       </main>
     </div>
   );
+}
+
+    
