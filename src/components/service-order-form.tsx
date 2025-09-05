@@ -256,8 +256,8 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 </div>
                             )}
                         </div>
-                         <div className="mt-4 flex justify-end">
-                            <Button type="button" variant="link" size="sm" onClick={() => setIsDiscountDialogOpen(true)}>
+                         <div className="mt-4 flex justify-center">
+                            <Button type="button" variant="outline" className="uppercase" onClick={() => setIsDiscountDialogOpen(true)}>
                                 {discount > 0 ? 'Editar Desconto' : 'Aplicar Desconto'}
                             </Button>
                         </div>
