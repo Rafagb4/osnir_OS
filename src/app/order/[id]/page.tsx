@@ -124,7 +124,7 @@ export default function ServiceOrderPage() {
       </header>
 
       <main className="p-4 md:p-8">
-        <div className="print-container a4-paper mx-auto bg-white p-[12mm] text-black">
+        <div className="print-container a4-paper mx-auto bg-white p-[12mm] text-black flex flex-col">
             {/* Header */}
             <header className="flex justify-between items-center mb-2">
                 <div className="w-[80px] h-[80px] flex-shrink-0">
@@ -231,6 +231,16 @@ export default function ServiceOrderPage() {
                             <tr><td className="border border-black px-1 py-[2px] font-semibold">Total</td><td className="border border-black px-1 py-[2px] text-right font-bold">{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
                         </tbody>
                     </table>
+                </div>
+            </section>
+
+            {/* Signatures */}
+            <section className="flex justify-between text-[8.5px] mt-16">
+                <div className="border-t border-black w-56 pt-1 text-center">
+                    <p>Assinatura do Técnico</p>
+                </div>
+                <div className="border-t border-black w-56 pt-1 text-center">
+                    <p>Assinatura do Cliente</p>
                 </div>
             </section>
         </div>
