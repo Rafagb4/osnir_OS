@@ -61,6 +61,7 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
   const [isClientListOpen, setIsClientListOpen] = useState(false);
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [isFabOpen, setIsFabOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('resumo');
   const router = useRouter();
 
 
@@ -158,7 +159,7 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onFormSubmit)} className="flex flex-col h-full">
-        <Tabs defaultValue="resumo" className="w-full flex-1">
+        <Tabs defaultValue="resumo" className="w-full flex-1" onValueChange={setActiveTab}>
             <TabsList className="w-full justify-around rounded-none border-b">
                 <TabsTrigger value="resumo" className="text-xs sm:text-sm uppercase tracking-widest">RESUMO</TabsTrigger>
                 <TabsTrigger value="items" className="text-xs sm:text-sm uppercase tracking-widest">ITENS</TabsTrigger>
@@ -296,44 +297,46 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
             </div>
         </Tabs>
 
-        <div className="fixed bottom-6 right-6 flex flex-col items-center gap-2 z-50">
-            {isFabOpen && (
-                <div className="flex flex-col items-center gap-3 transition-all duration-300">
-                     <Button
+        {activeTab === 'items' && (
+            <div className="fixed bottom-6 right-6 flex flex-col items-center gap-2 z-50">
+                {isFabOpen && (
+                    <div className="flex flex-col items-center gap-3 transition-all duration-300">
+                        <Button
+                            type="button"
+                            className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
+                            size="icon"
+                            onClick={handleAddNewItem}
+                        >
+                            <Plus/>
+                        </Button>
+                        <Button
                         type="button"
                         className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
                         size="icon"
-                        onClick={handleAddNewItem}
-                      >
-                        <Plus/>
-                      </Button>
-                    <Button
+                        onClick={() => { setIsServiceListOpen(true); setIsFabOpen(false); }}
+                        >
+                        <Wrench/>
+                        </Button>
+                        <Button 
+                            type="button" 
+                            className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100" 
+                            size="icon"
+                            onClick={() => { setIsProductListOpen(true); setIsFabOpen(false); }}
+                        >
+                            <Box/>
+                        </Button>
+                    </div>
+                )}
+                <Button
                     type="button"
-                    className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
-                    size="icon"
-                    onClick={() => { setIsServiceListOpen(true); setIsFabOpen(false); }}
-                    >
-                    <Wrench/>
-                    </Button>
-                    <Button 
-                        type="button" 
-                        className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100" 
-                        size="icon"
-                        onClick={() => { setIsProductListOpen(true); setIsFabOpen(false); }}
-                    >
-                        <Box/>
-                    </Button>
-                </div>
-            )}
-             <Button
-                type="button"
-                aria-label="Adicionar item"
-                className="bg-teal-400 hover:bg-teal-500 active:bg-teal-600 text-black rounded-full w-14 h-14 flex items-center justify-center shadow-lg transition-transform duration-200"
-                onClick={() => setIsFabOpen(!isFabOpen)}
-            >
-                {isFabOpen ? <X className="text-2xl" /> : <Plus className="text-2xl" />}
-            </Button>
-        </div>
+                    aria-label="Adicionar item"
+                    className="bg-teal-400 hover:bg-teal-500 active:bg-teal-600 text-black rounded-full w-14 h-14 flex items-center justify-center shadow-lg transition-transform duration-200"
+                    onClick={() => setIsFabOpen(!isFabOpen)}
+                >
+                    {isFabOpen ? <X className="text-2xl" /> : <Plus className="text-2xl" />}
+                </Button>
+            </div>
+        )}
 
         <div className="bg-white border-t p-4 mt-auto">
              <Button type="submit" className="w-full" size="lg">
