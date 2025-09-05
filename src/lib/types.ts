@@ -54,4 +54,21 @@ export type Service = {
   description: string;
   price: number;
 };
+
+export type Client = {
+  id: string;
+  clientType: 'fisica' | 'juridica';
+  name: string;
+  cpf?: string;
+  cnpj?: string;
+  mobile?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  number?: string;
+  neighborhood?: string;
+  state?: string;
+  city?: string;
+  notes?: string;
+};
     

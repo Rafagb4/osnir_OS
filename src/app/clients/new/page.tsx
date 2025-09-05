@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { ArrowLeft, Check, User, Phone, Mail, MapPin, AlignLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import type { Client } from '@/lib/types';
 
 const clientSchema = z.object({
   clientType: z.enum(['fisica', 'juridica']),
@@ -94,12 +95,31 @@ export default function AddClientPage() {
   const clientType = form.watch('clientType');
 
   const handleSubmit = (values: ClientFormValues) => {
-    console.log(values);
-    toast({
-      title: "Cliente Salvo!",
-      description: "O novo cliente foi adicionado com sucesso.",
-    });
-    router.back();
+    try {
+      const newClient: Client = {
+        ...values,
+        id: `C-${Date.now()}`,
+      };
+
+      const existingClientsRaw = localStorage.getItem('clients');
+      const existingClients = existingClientsRaw ? JSON.parse(existingClientsRaw) : [];
+      const updatedClients = [newClient, ...existingClients];
+      localStorage.setItem('clients', JSON.stringify(updatedClients));
+      window.dispatchEvent(new Event('storage'));
+
+      toast({
+        title: 'Sucesso!',
+        description: 'Novo cliente adicionado.',
+      });
+      router.back();
+    } catch (error) {
+      console.error("Failed to save new client:", error);
+      toast({
+        variant: "destructive",
+        title: "Erro ao Salvar",
+        description: "Não foi possível salvar o novo cliente.",
+      });
+    }
   };
 
   return (
@@ -201,4 +221,3 @@ export default function AddClientPage() {
     </div>
   );
 }
-

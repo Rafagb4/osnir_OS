@@ -9,14 +9,16 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { ServiceOrder, ServiceOrderItem, Product, Service } from '@/lib/types';
-import { Plus, Minus, X, Wrench, Box } from 'lucide-react';
+import type { ServiceOrder, ServiceOrderItem, Product, Service, Client } from '@/lib/types';
+import { Plus, Minus, X, Wrench, Box, UserPlus, Search } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { useEffect, useState } from 'react';
 import ProductList from './product-list';
 import ServiceList from './service-list';
+import ClientList from './client-list';
+import { useRouter } from 'next/navigation';
 
 
 const itemSchema = z.object({
@@ -56,8 +58,11 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
   const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
   const [isProductListOpen, setIsProductListOpen] = useState(false);
   const [isServiceListOpen, setIsServiceListOpen] = useState(false);
+  const [isClientListOpen, setIsClientListOpen] = useState(false);
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [isFabOpen, setIsFabOpen] = useState(false);
+  const router = useRouter();
+
 
   const form = useForm<EditOrderFormValues>({
     resolver: zodResolver(formSchema),
@@ -139,6 +144,12 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
     setIsServiceListOpen(false);
   };
 
+  const handleSelectClient = (client: Client) => {
+    form.setValue('customerName', client.name);
+    form.setValue('customerPhone', client.mobile || client.phone || '');
+    setIsClientListOpen(false);
+  };
+
 
   const onFormSubmit = (values: EditOrderFormValues) => {
     onSubmit(values);
@@ -160,7 +171,17 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
                         <FormField control={form.control} name="customerName" render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Cliente</FormLabel>
-                                <FormControl><Input {...field} /></FormControl>
+                                <FormControl>
+                                  <div className="flex gap-2">
+                                    <div className="relative w-full">
+                                      <Input {...field} placeholder="Selecione um cliente" onClick={() => setIsClientListOpen(true)} readOnly/>
+                                       <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                    </div>
+                                    <Button type="button" size="icon" variant="outline" onClick={() => router.push('/clients/new')}>
+                                      <UserPlus />
+                                    </Button>
+                                  </div>
+                                </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}/>
@@ -281,6 +302,14 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
         <div className="fixed bottom-6 right-6 flex flex-col items-center gap-2 z-50">
             {isFabOpen && (
                 <div className="flex flex-col items-center gap-3 transition-all duration-300">
+                     <Button
+                        type="button"
+                        className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
+                        size="icon"
+                        onClick={handleAddNewItem}
+                      >
+                        <Plus/>
+                      </Button>
                     <Button
                     type="button"
                     className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
@@ -321,6 +350,15 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
         onSubmit={handleItemSubmit}
         defaultValues={editingItemIndex !== null ? items[editingItemIndex] : undefined}
       />}
+
+       <Dialog open={isClientListOpen} onOpenChange={setIsClientListOpen}>
+        <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
+          <DialogHeader>
+              <DialogTitle>Selecionar Cliente</DialogTitle>
+          </DialogHeader>
+          <ClientList onSelectClient={handleSelectClient} />
+        </DialogContent>
+      </Dialog>
 
        <Dialog open={isProductListOpen} onOpenChange={setIsProductListOpen}>
           <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
@@ -417,7 +455,3 @@ function ItemDialog({ isOpen, onOpenChange, onSubmit, defaultValues }: ItemDialo
     </Dialog>
   );
 }
-
-    
-
-    
