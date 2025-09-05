@@ -9,7 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, MoreVertical, Minus } from 'lucide-react';
+import { ArrowLeft, Plus, MoreVertical, Minus, Trash2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -17,6 +17,24 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
 
 const itemSchema = z.object({
   description: z.string().min(1, 'A descrição é obrigatória.'),
@@ -127,6 +145,28 @@ export default function EditOrderPage() {
       });
     }
   };
+
+  const handleDelete = () => {
+    try {
+        const savedOrdersRaw = localStorage.getItem('serviceOrders');
+        let savedOrders = savedOrdersRaw ? JSON.parse(savedOrdersRaw) as ServiceOrder[] : [];
+        savedOrders = savedOrders.filter(o => o.id !== id);
+        localStorage.setItem('serviceOrders', JSON.stringify(savedOrders));
+        window.dispatchEvent(new Event('storage'));
+        toast({
+            title: "Excluída!",
+            description: "A ordem de serviço foi excluída com sucesso."
+        });
+        router.push('/orders');
+    } catch (error) {
+        console.error("Failed to delete order:", error);
+        toast({
+            variant: "destructive",
+            title: "Erro ao Excluir",
+            description: "Não foi possível excluir a ordem de serviço.",
+        });
+    }
+  };
   
   const handleItemSubmit = (data: ItemFormValues) => {
     if (editingItemIndex !== null) {
@@ -166,9 +206,37 @@ export default function EditOrderPage() {
             <Button type="submit" variant="ghost" className="text-white hover:bg-blue-700 hover:text-white font-semibold text-sm sm:text-base leading-none select-none">
                 SALVAR
             </Button>
-             <Button variant="ghost" size="icon" className="text-white hover:bg-blue-700 hover:text-white">
-                <MoreVertical />
-            </Button>
+            <AlertDialog>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-white hover:bg-blue-700 hover:text-white">
+                            <MoreVertical />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <AlertDialogTrigger asChild>
+                            <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                <span>Excluir</span>
+                            </DropdownMenuItem>
+                        </AlertDialogTrigger>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Esta ação não pode ser desfeita. Isso excluirá permanentemente a ordem de serviço.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
+                            Excluir
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
             </div>
         </header>
 
