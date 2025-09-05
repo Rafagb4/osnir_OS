@@ -209,13 +209,6 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
                                 <FormMessage />
                             </FormItem>
                         )}/>
-                         <FormField control={form.control} name="createdAt" render={({ field }) => (
-                            <FormItem className="w-44">
-                                <FormLabel>Data da OS</FormLabel>
-                                <FormControl><Input type="date" {...field} /></FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}/>
                         <div className="space-y-2 mt-6">
                             <div className="flex justify-between font-semibold text-gray-900">
                                 <span>SubTotal</span>
@@ -274,13 +267,22 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
                 <TabsContent value="detalhes">
                     <Card>
                         <CardContent className="p-6 space-y-4">
-                             <FormField control={form.control} name="deliveryDate" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Data de Entrega</FormLabel>
-                                    <FormControl><Input type="date" {...field} className="w-44"/></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
+                             <div className="flex gap-4">
+                                <FormField control={form.control} name="createdAt" render={({ field }) => (
+                                    <FormItem className="flex-1">
+                                        <FormLabel>Data de Recebimento</FormLabel>
+                                        <FormControl><Input type="date" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                                <FormField control={form.control} name="deliveryDate" render={({ field }) => (
+                                    <FormItem className="flex-1">
+                                        <FormLabel>Data de Entrega</FormLabel>
+                                        <FormControl><Input type="date" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                             </div>
                             <FormField control={form.control} name="equipments" render={({ field }) => (
                                 <FormItem><FormLabel>Equipamentos</FormLabel><FormControl><Textarea rows={3} placeholder="Equipamentos" {...field} /></FormControl><FormMessage /></FormItem>
                             )}/>

@@ -44,7 +44,7 @@ export default function Header() {
       '/orders/new',
     ]).has(pathname) || 
     (pathname.startsWith('/order/') && pathname.endsWith('/edit')) ||
-    pathname.startsWith('/order/OS-');
+    (pathname.startsWith('/order/') && !pathname.endsWith('/edit'))
 
 
     if (hasCustomHeader) {
