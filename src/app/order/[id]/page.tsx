@@ -195,6 +195,7 @@ export default function ServiceOrderPage() {
             {/* Items Table */}
             {order.items && order.items.length > 0 && (
                 <section className="mb-4 text-[9px]">
+                    <p className="font-semibold text-center mb-1">Serviços Prestados</p>
                     <table className="w-full border-collapse border border-black text-left">
                         <thead>
                             <tr>
@@ -218,7 +219,7 @@ export default function ServiceOrderPage() {
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colSpan={4} className="border border-black px-1 py-[2px] font-semibold text-right">Total de Itens</td>
+                                <td colSpan={4} className="border border-black px-1 py-[2px] font-semibold text-right">Total de Serviços</td>
                                 <td className="border border-black px-1 py-[2px] font-semibold text-right">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                             </tr>
                         </tfoot>
