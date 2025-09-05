@@ -228,7 +228,7 @@ export default function ServiceOrderPage() {
                         <tbody>
                             <tr><td className="border border-black px-1 py-[2px] font-semibold w-[60%]">Subtotal</td><td className="border border-black px-1 py-[2px] text-right w-[40%]">{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
                             <tr><td className="border border-black px-1 py-[2px] font-semibold">Descontos</td><td className="border border-black px-1 py-[2px] text-right">{(order.discount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
-                            <tr><td className="border border-black px-1 py-[2px] font-semibold">Total</td><td className="border border-black px-1 py-[2px] text-right font-bold">{total.toLocaleString('pt--BR', { style: 'currency', currency: 'BRL' })}</td></tr>
+                            <tr><td className="border border-black px-1 py-[2px] font-semibold">Total</td><td className="border border-black px-1 py-[2px] text-right font-bold">{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -238,3 +238,5 @@ export default function ServiceOrderPage() {
     </div>
   );
 }
+
+    
