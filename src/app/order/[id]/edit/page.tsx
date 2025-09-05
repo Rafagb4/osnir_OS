@@ -9,7 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Plus, MoreVertical, Minus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, MoreVertical, Minus, Trash2, X, Wrench, Box, List } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -73,6 +73,7 @@ export default function EditOrderPage() {
   const [order, setOrder] = useState<ServiceOrder | null>(null);
   const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
+  const [isFabOpen, setIsFabOpen] = useState(false);
 
   const form = useForm<EditOrderFormValues>({
     resolver: zodResolver(formSchema),
@@ -180,6 +181,7 @@ export default function EditOrderPage() {
   
   const handleAddNewItem = () => {
     setEditingItemIndex(null);
+    setIsFabOpen(false);
     setIsItemDialogOpen(true);
   };
   
@@ -328,14 +330,44 @@ export default function EditOrderPage() {
                         </section>
                         ))}
                      </div>
-                      <button
-                        type="button"
-                        aria-label="Adicionar item"
-                        className="fixed bottom-6 right-6 bg-teal-400 hover:bg-teal-500 active:bg-teal-600 text-black rounded-full w-14 h-14 flex items-center justify-center shadow-lg"
-                        onClick={handleAddNewItem}
-                      >
-                        <Plus className="text-2xl" />
-                      </button>
+                      <div className="fixed bottom-6 right-6 flex flex-col items-center gap-2">
+                        {isFabOpen && (
+                          <div className="flex flex-col items-center gap-3 transition-all duration-300">
+                             <Button
+                                type="button"
+                                className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
+                                size="icon"
+                                onClick={handleAddNewItem}
+                              >
+                                <List/>
+                              </Button>
+                              <Button
+                                type="button"
+                                className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
+                                size="icon"
+                                onClick={handleAddNewItem}
+                              >
+                                <Box/>
+                              </Button>
+                              <Button
+                                type="button"
+                                className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
+                                size="icon"
+                                onClick={handleAddNewItem}
+                              >
+                                <Wrench/>
+                              </Button>
+                          </div>
+                        )}
+                        <button
+                            type="button"
+                            aria-label="Adicionar item"
+                            className="bg-teal-400 hover:bg-teal-500 active:bg-teal-600 text-black rounded-full w-14 h-14 flex items-center justify-center shadow-lg transition-transform duration-200"
+                            onClick={() => setIsFabOpen(!isFabOpen)}
+                        >
+                            {isFabOpen ? <X className="text-2xl" /> : <Plus className="text-2xl" />}
+                        </button>
+                      </div>
                 </TabsContent>
 
                 <TabsContent value="detalhes">
