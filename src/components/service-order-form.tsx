@@ -10,11 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { ServiceOrder, ServiceOrderItem, Product, Service, Client } from '@/lib/types';
-import { Plus, Minus, X, Wrench, Box, UserPlus, Search } from 'lucide-react';
+import { Plus, Minus, X, Wrench, Box, Search } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { useEffect, useState, useImperativeHandle, forwardRef, useRef } from 'react';
+import { useEffect, useState, useImperativeHandle, forwardRef } from 'react';
 import ProductList from './product-list';
 import ServiceList from './service-list';
 import ClientList from './client-list';
@@ -210,6 +210,13 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 <FormMessage />
                             </FormItem>
                         )}/>
+                         <FormField control={form.control} name="createdAt" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Data da OS</FormLabel>
+                                <FormControl><Input type="date" {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}/>
                         <div className="space-y-2 mt-6">
                             <div className="flex justify-between font-semibold text-gray-900">
                                 <span>SubTotal</span>
@@ -269,13 +276,6 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                     <Card>
                         <CardContent className="p-6 space-y-4">
                              <div className="flex gap-4">
-                                <FormField control={form.control} name="createdAt" render={({ field }) => (
-                                    <FormItem className="flex-1">
-                                        <FormLabel>Data de Recebimento</FormLabel>
-                                        <FormControl><Input type="date" {...field} /></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}/>
                                 <FormField control={form.control} name="deliveryDate" render={({ field }) => (
                                     <FormItem className="flex-1">
                                         <FormLabel>Data de Entrega</FormLabel>
