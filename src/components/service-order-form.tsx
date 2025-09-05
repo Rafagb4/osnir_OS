@@ -13,7 +13,7 @@ import type { ServiceOrder, ServiceOrderItem, Product, Service } from '@/lib/typ
 import { Plus, Minus, X, Wrench, Box } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { useEffect, useState } from 'react';
 import ProductList from './product-list';
 import ServiceList from './service-list';
@@ -27,7 +27,7 @@ const itemSchema = z.object({
 
 const formSchema = z.object({
   customerName: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres.'),
-  customerPhone: z.string().min(10, 'O número de telefone parece muito curto.'),
+  customerPhone: z.string().optional(),
   status: z.enum(['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado', 'Em Orçamento']),
   createdAt: z.string(),
   deliveryDate: z.string().optional(),
@@ -37,8 +37,8 @@ const formSchema = z.object({
   notes: z.string().optional(), // Garantia
   items: z.array(itemSchema).min(1, 'Pelo menos um item de serviço é necessário.'),
   discount: z.coerce.number().min(0, 'O desconto não pode ser negativo.').default(0),
-  serviceType: z.string(),
-  location: z.string(),
+  serviceType: z.string().optional(),
+  location: z.string().optional(),
   urgency: z.enum(['Baixa', 'Média', 'Alta']),
 });
 
@@ -161,6 +161,13 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
                             <FormItem>
                                 <FormLabel>Cliente</FormLabel>
                                 <FormControl><Input {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}/>
+                        <FormField control={form.control} name="customerPhone" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Telefone</FormLabel>
+                                <FormControl><Input placeholder="(XX) XXXXX-XXXX" {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}/>
@@ -410,5 +417,7 @@ function ItemDialog({ isOpen, onOpenChange, onSubmit, defaultValues }: ItemDialo
     </Dialog>
   );
 }
+
+    
 
     
