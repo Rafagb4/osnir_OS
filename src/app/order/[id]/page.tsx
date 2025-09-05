@@ -131,7 +131,7 @@ export default function ServiceOrderPage() {
                 <div className="w-[80px] h-[80px] flex-shrink-0">
                     <Image src={logoUrl} alt="Logo" width={80} height={80} className="w-full h-full object-contain" />
                 </div>
-                <div className="text-right text-[10px] leading-[1.1] font-normal max-w-[400px]">
+                <div className="text-right text-[10px] leading-[1.3] font-normal max-w-[400px] space-y-px">
                     <p className="font-semibold text-[11px]">{companyData.name}</p>
                     <p>{companyData.owners}</p>
                     <p>{companyData.address}</p>
@@ -150,7 +150,7 @@ export default function ServiceOrderPage() {
                 <div className="border-b border-black w-[38%]">
                     <p className="border-b border-black pb-[1px]">Numero da OS <span className="float-right">#{order.id}</span></p>
                     <p className="border-b border-black pb-[1px]">Data <span className="float-right">{new Date(order.createdAt).toLocaleDateString()}</span></p>
-                    <p className="border-b border-black pb-[1px]">Status <span className="float-right font-bold">{order.status}</span></p>
+                    <p className="pb-[1px]">Status <span className="float-right font-bold">{order.status}</span></p>
                 </div>
             </section>
             <section className="flex justify-between text-[9px] mb-2">
@@ -247,7 +247,7 @@ export default function ServiceOrderPage() {
             </section>
 
             {/* Signatures */}
-            <section className="flex justify-between text-[8.5px] mt-4">
+            <section className="flex justify-between text-[8.5px] mt-8">
                 <div className="border-t border-black w-56 pt-1 text-center">
                     <p>Assinatura do Técnico</p>
                 </div>
