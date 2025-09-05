@@ -78,18 +78,17 @@ export default function AddProductPage() {
   return (
     <div className="bg-white font-sans flex flex-col min-h-screen">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)}>
-          <header className="flex items-center justify-between bg-blue-600 h-14 px-3 sm:px-6 text-white">
-            <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-blue-700">
-              <ArrowLeft />
-            </Button>
-            <h1 className="font-semibold text-lg leading-6">Adicionar Produto</h1>
-            <Button type="submit" variant="ghost" size="icon" className="hover:bg-blue-700">
-              <Check />
-            </Button>
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col flex-grow">
+          <header className="flex items-center justify-between bg-blue-600 h-14 px-3 sm:px-6 text-white shrink-0">
+            <div className="flex items-center">
+                <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-blue-700">
+                  <ArrowLeft />
+                </Button>
+                <h1 className="font-semibold text-lg leading-6 ml-2">Adicionar Produto</h1>
+            </div>
           </header>
 
-          <main className="p-4 max-w-md mx-auto">
+          <main className="p-4 max-w-md mx-auto flex-grow w-full pb-20">
             <div className="space-y-4">
               <FormField
                 control={form.control}
@@ -179,7 +178,7 @@ export default function AddProductPage() {
                 )}
               />
 
-              <p className="text-blue-700 text-sm text-center pt-2">
+              <p className="text-primary text-sm text-center pt-2">
                 Lucro: {profit.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} / {profitMargin.toFixed(2)}%
               </p>
 
@@ -197,6 +196,9 @@ export default function AddProductPage() {
               />
             </div>
           </main>
+           <Button type="submit" size="icon" className="fixed bottom-6 right-6 bg-teal-400 hover:bg-teal-500 text-black rounded-full w-14 h-14 shadow-lg">
+                <Check className="h-6 w-6" />
+           </Button>
         </form>
       </Form>
     </div>

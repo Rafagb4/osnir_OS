@@ -13,7 +13,6 @@ function getTitle(pathname: string): string {
     if (pathname.startsWith('/order/') && pathname.endsWith('/edit')) return 'Editar Ordem de Serviço';
     if (pathname.startsWith('/order/')) return 'Detalhes da Ordem de Serviço';
     if (pathname.startsWith('/orders')) return 'Ordens de Serviço';
-    if (pathname.startsWith('/products/new')) return 'Adicionar Produto';
     if (pathname.startsWith('/products')) return 'Produtos';
     if (pathname.startsWith('/services/new')) return 'Adicionar Serviço';
     if (pathname.startsWith('/services')) return 'Serviços';
