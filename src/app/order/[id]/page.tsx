@@ -143,21 +143,18 @@ export default function ServiceOrderPage() {
             <h2 className="text-center font-bold text-[12.5px] mb-2">ORDEM DE SERVIÇO</h2>
 
             {/* Client and OS Info */}
-            <section className="flex justify-between text-[9.5px] font-semibold mb-1">
-                <div className="w-[60%]">
+             <section className="flex justify-between text-[9.5px] font-semibold mb-4">
+                <div className="w-[60%] border-t border-b border-black py-1">
                     <p className="pb-[1px]">Dados do Cliente</p>
+                    <p className="font-normal">{order.customerName}</p>
                 </div>
-                <div className="border-b border-black w-[38%]">
-                    <p className="border-b border-black pb-[1px]">Numero da OS <span className="float-right">#{order.id}</span></p>
-                    <p className="border-b border-black pb-[1px]">Data <span className="float-right">{new Date(order.createdAt).toLocaleDateString()}</span></p>
-                    <p className="pb-[1px]">Status <span className="float-right font-bold">{order.status}</span></p>
+                <div className="w-[38%] border-t border-b border-black">
+                    <p className="border-b border-black py-1">Numero da OS <span className="float-right">#{order.id}</span></p>
+                    <p className="border-b border-black py-1">Data <span className="float-right">{new Date(order.createdAt).toLocaleDateString()}</span></p>
+                    <p className="py-1">Status <span className="float-right font-bold">{order.status}</span></p>
                 </div>
             </section>
-            <section className="flex justify-between text-[9.5px] mb-4">
-                <div className="w-[60%] pb-1"><p>{order.customerName}</p></div>
-                <div className="w-[38%]"></div>
-            </section>
-
+            
              {/* Equipment */}
             <section className="mb-4 text-[9px]">
                 <p className="font-semibold text-center mb-1">Equipamentos</p>
@@ -231,7 +228,7 @@ export default function ServiceOrderPage() {
             <section className="flex justify-between text-[9px] mb-4">
                 <div className="w-[60%]">
                     {order.notes && (
-                      <div className="p-1 h-full">
+                      <div className="h-full">
                         <p className="font-bold">Garantia / Observações</p>
                         <p>{order.notes}</p>
                       </div>
@@ -261,5 +258,4 @@ export default function ServiceOrderPage() {
       </main>
     </div>
   );
-
-    
+}
