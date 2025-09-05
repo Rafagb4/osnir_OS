@@ -3,19 +3,26 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
-import type { ServiceOrder } from '@/lib/types';
+import type { ServiceOrder, ServiceOrderItem } from '@/lib/types';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, PlusCircle, Trash2, MoreVertical } from 'lucide-react';
+import { ArrowLeft, Plus, MoreVertical, Minus } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+
+const itemSchema = z.object({
+  description: z.string().min(1, 'A descrição é obrigatória.'),
+  quantity: z.coerce.number().min(1, 'A quantidade deve ser pelo menos 1.'),
+  price: z.coerce.number().min(0, 'O preço não pode ser negativo.'),
+});
 
 const formSchema = z.object({
   id: z.string(),
@@ -28,19 +35,16 @@ const formSchema = z.object({
   reportedDefects: z.string().optional(),
   description: z.string().min(10, 'Forneça um relatório técnico detalhado.'), // Laudo Técnico
   notes: z.string().optional(), // Garantia
-  items: z.array(z.object({
-    description: z.string().min(1, 'A descrição é obrigatória.'),
-    quantity: z.coerce.number().min(1, 'A quantidade deve ser pelo menos 1.'),
-    price: z.coerce.number().min(0, 'O preço não pode ser negativo.'),
-  })).min(1, 'Pelo menos um item de serviço é necessário.'),
+  items: z.array(itemSchema).min(1, 'Pelo menos um item de serviço é necessário.'),
   discount: z.coerce.number().min(0, 'O desconto não pode ser negativo.').default(0),
-  // Fields not in the edit UI but needed for the type
   serviceType: z.string(),
   location: z.string(),
   urgency: z.enum(['Baixa', 'Média', 'Alta']),
 });
 
 type EditOrderFormValues = z.infer<typeof formSchema>;
+type ItemFormValues = z.infer<typeof itemSchema>;
+
 
 export default function EditOrderPage() {
   const params = useParams();
@@ -49,12 +53,14 @@ export default function EditOrderPage() {
   const id = params.id as string;
   
   const [order, setOrder] = useState<ServiceOrder | null>(null);
+  const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
+  const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
 
   const form = useForm<EditOrderFormValues>({
     resolver: zodResolver(formSchema),
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, update } = useFieldArray({
     control: form.control,
     name: "items"
   });
@@ -75,7 +81,7 @@ export default function EditOrderPage() {
           ...foundOrder,
           deliveryDate: foundOrder.deliveryDate ? foundOrder.deliveryDate.split('T')[0] : '',
           createdAt: foundOrder.createdAt ? foundOrder.createdAt.split('T')[0] : '',
-          status: foundOrder.status || 'Aberta', // Set default status if undefined
+          status: foundOrder.status || 'Aberta',
         });
       }
     }
@@ -95,8 +101,8 @@ export default function EditOrderPage() {
       const updatedOrders = savedOrders.map(o => {
         if (o.id === id) {
           return {
-            ...o, // keep original data
-            ...values, // overwrite with form values
+            ...o, 
+            ...values,
             deliveryDate: values.deliveryDate ? new Date(values.deliveryDate).toISOString() : o.deliveryDate,
             createdAt: values.createdAt ? new Date(values.createdAt).toISOString() : o.createdAt,
           };
@@ -120,6 +126,26 @@ export default function EditOrderPage() {
         description: "Não foi possível salvar a ordem de serviço.",
       });
     }
+  };
+  
+  const handleItemSubmit = (data: ItemFormValues) => {
+    if (editingItemIndex !== null) {
+      update(editingItemIndex, data);
+    } else {
+      append(data);
+    }
+    setEditingItemIndex(null);
+    setIsItemDialogOpen(false);
+  };
+  
+  const handleAddNewItem = () => {
+    setEditingItemIndex(null);
+    setIsItemDialogOpen(true);
+  };
+  
+  const handleEditItem = (index: number) => {
+    setEditingItemIndex(index);
+    setIsItemDialogOpen(true);
   };
 
   if (!order) {
@@ -153,7 +179,7 @@ export default function EditOrderPage() {
                 <TabsTrigger value="detalhes" className="text-xs sm:text-sm uppercase tracking-widest">DETALHES</TabsTrigger>
             </TabsList>
             
-            <main className="px-4 sm:px-6 py-4 space-y-4 max-w-2xl mx-auto">
+            <main className="px-4 sm:px-6 py-4 space-y-4 max-w-2xl mx-auto pb-24">
                  <TabsContent value="resumo">
                     <div className="space-y-4">
                         <FormField control={form.control} name="customerName" render={({ field }) => (
@@ -208,36 +234,40 @@ export default function EditOrderPage() {
                     </div>
                 </TabsContent>
 
-                <TabsContent value="items">
-                     <Card>
-                        <CardContent className="p-6 space-y-4">
+                <TabsContent value="items" className="p-0 -mx-4 sm:-mx-6">
+                     <div className="divide-y divide-gray-200">
+                         {fields.map((field, index) => (
+                         <section key={field.id} className="flex justify-between items-center px-4 py-4" onClick={() => handleEditItem(index)}>
                             <div>
-                                <FormLabel>Itens de Serviço/Produto</FormLabel>
-                                <div className="space-y-4 mt-2">
-                                    {fields.map((field, index) => (
-                                    <div key={field.id} className="grid grid-cols-[1fr_auto_auto_auto] gap-2 items-end p-3 border rounded-md relative">
-                                        <FormField control={form.control} name={`items.${index}.description`} render={({ field }) => (
-                                            <FormItem><FormLabel className="text-xs">Descrição</FormLabel><FormControl><Input placeholder="Descrição do item" {...field} /></FormControl><FormMessage /></FormItem>
-                                        )}/>
-                                        <FormField control={form.control} name={`items.${index}.quantity`} render={({ field }) => (
-                                            <FormItem><FormLabel className="text-xs">Qtd.</FormLabel><FormControl><Input type="number" {...field} className="w-20"/></FormControl><FormMessage /></FormItem>
-                                        )}/>
-                                        <FormField control={form.control} name={`items.${index}.price`} render={({ field }) => (
-                                            <FormItem><FormLabel className="text-xs">Preço</FormLabel><FormControl><Input type="number" step="0.01" {...field} className="w-24"/></FormControl><FormMessage /></FormItem>
-                                        )}/>
-                                        <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}><Trash2 className="h-4 w-4" /></Button>
-                                    </div>
-                                    ))}
-                                    <Button type="button" variant="outline" size="sm" onClick={() => append({ description: '', quantity: 1, price: 0 })}>
-                                      <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Item
-                                    </Button>
-                                </div>
+                                <p className="font-bold text-sm">{field.description}</p>
+                                <p className="text-base">{field.quantity} x {field.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
                             </div>
-                            <FormField control={form.control} name="discount" render={({ field }) => (
-                                <FormItem><FormLabel>Desconto (R$)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
-                            )}/>
-                        </CardContent>
-                     </Card>
+                            <div className="flex items-center">
+                                <p className="font-bold text-base mr-3">
+                                    {(field.quantity * field.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                </p>
+                                <Button
+                                    type="button"
+                                    aria-label={`Remover ${field.description}`}
+                                    variant="destructive"
+                                    size="icon"
+                                    className="rounded-full w-7 h-7"
+                                    onClick={(e) => { e.stopPropagation(); remove(index); }}
+                                >
+                                    <Minus className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        </section>
+                        ))}
+                     </div>
+                      <button
+                        type="button"
+                        aria-label="Adicionar item"
+                        className="fixed bottom-6 right-6 bg-teal-400 hover:bg-teal-500 active:bg-teal-600 text-black rounded-full w-14 h-14 flex items-center justify-center shadow-lg"
+                        onClick={handleAddNewItem}
+                      >
+                        <Plus className="text-2xl" />
+                      </button>
                 </TabsContent>
 
                 <TabsContent value="detalhes">
@@ -268,6 +298,83 @@ export default function EditOrderPage() {
             </main>
         </Tabs>
       </form>
+       {isItemDialogOpen && <ItemDialog
+        isOpen={isItemDialogOpen}
+        onOpenChange={setIsItemDialogOpen}
+        onSubmit={handleItemSubmit}
+        defaultValues={editingItemIndex !== null ? items[editingItemIndex] : undefined}
+      />}
     </Form>
+  );
+}
+
+
+// Item Dialog Component
+type ItemDialogProps = {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onSubmit: (data: ItemFormValues) => void;
+  defaultValues?: ItemFormValues;
+}
+
+function ItemDialog({ isOpen, onOpenChange, onSubmit, defaultValues }: ItemDialogProps) {
+  const itemForm = useForm<ItemFormValues>({
+    resolver: zodResolver(itemSchema),
+    defaultValues: defaultValues || { description: '', quantity: 1, price: 0 },
+  });
+  
+  useEffect(() => {
+    itemForm.reset(defaultValues || { description: '', quantity: 1, price: 0 });
+  }, [defaultValues, itemForm]);
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{defaultValues ? 'Editar Item' : 'Adicionar Novo Item'}</DialogTitle>
+        </DialogHeader>
+        <Form {...itemForm}>
+            <form onSubmit={itemForm.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                    control={itemForm.control}
+                    name="description"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Descrição</FormLabel>
+                            <FormControl><Input placeholder="Descrição do item" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={itemForm.control}
+                    name="quantity"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Quantidade</FormLabel>
+                            <FormControl><Input type="number" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={itemForm.control}
+                    name="price"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Preço Unitário</FormLabel>
+                            <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <DialogFooter>
+                    <DialogClose asChild><Button type="button" variant="secondary">Cancelar</Button></DialogClose>
+                    <Button type="submit">Salvar Item</Button>
+                </DialogFooter>
+            </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
   );
 }
