@@ -4,7 +4,7 @@
 
 @page {
   size: A4;
-  margin: 20mm 15mm;
+  margin: 0;
 }
 
 body {
@@ -96,7 +96,6 @@ body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
     background-color: white !important;
-    font-family: Arial, sans-serif;
   }
   main {
     padding: 0 !important;
@@ -108,7 +107,11 @@ body {
     box-shadow: none !important;
     width: 100%;
     max-width: 100%;
+    min-height: 297mm;
     background-color: white !important;
+  }
+  .a4-paper {
+    padding: 12mm !important;
   }
   .no-print {
     display: none !important;

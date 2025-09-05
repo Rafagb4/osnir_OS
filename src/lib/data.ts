@@ -23,6 +23,9 @@ const serviceOrders: ServiceOrder[] = [
     notes: 'Peça na mão',
     technicianId: 'T-001',
     scheduledTime: new Date('2023-10-27T14:00:00Z').toISOString(),
+    plate: 'ABC-1234',
+    km: '150000',
+    reportedDefects: 'Mola do potenciômetro quebrada.'
   },
   {
     id: '1001',
@@ -38,6 +41,9 @@ const serviceOrders: ServiceOrder[] = [
     items: [{ description: 'Mão de obra', quantity: 1, price: 100 }],
     discount: 0,
     notes: 'Cliente aguardando orçamento da peça.',
+    plate: 'XYZ-9876',
+    km: '250000',
+    reportedDefects: 'Direção pesada e vazamento de fluído.'
   },
   {
     id: '1002',
@@ -55,6 +61,9 @@ const serviceOrders: ServiceOrder[] = [
     items: [{ description: 'Diagnóstico com scanner', quantity: 1, price: 150 }],
     discount: 0,
     notes: 'Verificar bicos injetores.',
+    plate: 'TRT-2023',
+    km: '5000h',
+    reportedDefects: 'Motor sem força.'
   },
 ];
 

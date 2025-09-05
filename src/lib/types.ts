@@ -22,7 +22,9 @@ export type ServiceOrder = {
   scheduledTime?: string;
   createdAt: string; // Data de Recebimento
   deliveryDate?: string; // Data de Entrega
-  equipments: string;
+  equipments: string; // Veículo
+  plate?: string;
+  km?: string;
   reportedDefects?: string; // Defeitos Relatados
   items: ServiceOrderItem[];
   discount: number;
