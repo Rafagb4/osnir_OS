@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -13,7 +14,7 @@ export default function SettingsPage() {
   const handleBackup = () => {
     try {
       const dataToBackup: { [key: string]: any } = {};
-      const keys = ['serviceOrders', 'technicians', 'companyInfo']; // Add other keys as needed
+      const keys = ['serviceOrders', 'clients', 'products', 'services', 'companyData'];
 
       keys.forEach(key => {
         const item = localStorage.getItem(key);
@@ -33,12 +34,13 @@ export default function SettingsPage() {
       
       dataToBackup.backupDate = new Date().toISOString();
 
-      const blob = new Blob([JSON.stringify(dataToBackup, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(dataToBackup, null, 2)], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       const date = new Date().toISOString().split('T')[0];
-      a.download = `backup-wg-diesel-${date}.json`;
+      const backupFileName = `backup-wg-diesel-${date}.bkp`;
+      a.download = backupFileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -46,7 +48,7 @@ export default function SettingsPage() {
       
       toast({
         title: "Backup realizado com sucesso!",
-        description: `O arquivo backup-wg-diesel-${date}.json foi salvo.`,
+        description: `O arquivo ${backupFileName} foi salvo.`,
       });
 
     } catch (error) {
@@ -146,7 +148,7 @@ export default function SettingsPage() {
                 <div>
                 <p className="font-semibold text-base leading-tight">Restaurar Backup</p>
                 <p className="text-gray-600 text-sm leading-tight">Carregue um arquivo de backup para restaurar os dados.</p>
-                <input type="file" id="restoreInput" accept=".json" className="hidden" onChange={handleRestore} />
+                <input type="file" id="restoreInput" accept=".bkp,.json" className="hidden" onChange={handleRestore} />
                 </div>
             </div>
           </div>
