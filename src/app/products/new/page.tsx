@@ -1,0 +1,179 @@
+
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { ArrowLeft, Check } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+
+const productSchema = z.object({
+  description: z.string().min(1, 'Descrição é obrigatória.'),
+  category: z.string().min(1, 'Categoria é obrigatória.'),
+  unit: z.string(),
+  purchasePrice: z.coerce.number().default(0),
+  salePrice: z.coerce.number().default(0),
+  notes: z.string().optional(),
+});
+
+type ProductFormValues = z.infer<typeof productSchema>;
+
+export default function AddProductPage() {
+  const router = useRouter();
+
+  const form = useForm<ProductFormValues>({
+    resolver: zodResolver(productSchema),
+    defaultValues: {
+      description: '',
+      category: '',
+      unit: 'UNIDADE - UNID',
+      purchasePrice: 0,
+      salePrice: 0,
+      notes: '',
+    },
+  });
+  
+  const purchasePrice = form.watch('purchasePrice');
+  const salePrice = form.watch('salePrice');
+  const profit = salePrice - purchasePrice;
+  const profitMargin = salePrice > 0 ? (profit / salePrice) * 100 : 0;
+
+
+  const handleSubmit = (values: ProductFormValues) => {
+    console.log(values);
+    // TODO: Implementar a lógica de salvar o produto
+    router.back();
+  };
+
+  return (
+    <div className="bg-white font-sans flex flex-col min-h-screen">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)}>
+          <header className="flex items-center justify-between bg-blue-600 h-14 px-3 sm:px-6 text-white">
+            <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-blue-700">
+              <ArrowLeft />
+            </Button>
+            <h1 className="font-semibold text-lg leading-6">Adicionar Produto</h1>
+            <Button type="submit" variant="ghost" size="icon" className="hover:bg-blue-700">
+              <Check />
+            </Button>
+          </header>
+
+          <main className="p-4 max-w-md mx-auto">
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="Descrição" {...field} />
+                    </FormControl>
+                     <FormMessage className="text-xs" />
+                    <p className="text-xs text-gray-500 mt-0.5">Obrigatório*</p>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="category"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Categoria" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="cat1">Categoria 1</SelectItem>
+                          <SelectItem value="cat2">Categoria 2</SelectItem>
+                          <SelectItem value="cat3">Categoria 3</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                    <p className="text-xs text-gray-500 mt-0.5">Obrigatório*</p>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="unit"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs text-gray-500 font-normal">Unidade de Venda</FormLabel>
+                    <FormControl>
+                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="UNIDADE - UNID">UNIDADE - UNID</SelectItem>
+                          <SelectItem value="KG - KG">KG - KG</SelectItem>
+                          <SelectItem value="LITRO - L">LITRO - L</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="purchasePrice"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs text-gray-500 font-normal">Preço de Compra</FormLabel>
+                    <FormControl>
+                        <Input type="number" step="0.01" {...field} />
+                    </FormControl>
+                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="salePrice"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs text-gray-500 font-normal">Preço de Venda</FormLabel>
+                    <FormControl>
+                         <Input type="number" step="0.01" {...field} />
+                    </FormControl>
+                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <p className="text-blue-700 text-sm text-center pt-2">
+                Lucro: {profit.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} / {profitMargin.toFixed(2)}%
+              </p>
+
+              <FormField
+                control={form.control}
+                name="notes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Textarea placeholder="Observações / Informações Adicionais" rows={3} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </main>
+        </form>
+      </Form>
+    </div>
+  );
+}
