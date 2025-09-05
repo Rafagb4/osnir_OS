@@ -148,9 +148,9 @@ export default function ServiceOrderPage() {
                     <p className="pb-[1px]">Dados do Cliente</p>
                 </div>
                 <div className="border-b border-black w-[38%]">
-                    <p className="pb-[1px]">Numero da OS <span className="float-right">#{order.id}</span></p>
-                    <p className="pb-[1px]">Data <span className="float-right">{new Date(order.createdAt).toLocaleDateString()}</span></p>
-                    <p className="pb-[1px]">Status <span className="float-right font-bold">{order.status}</span></p>
+                    <p className="border-b border-black pb-[1px]">Numero da OS <span className="float-right">#{order.id}</span></p>
+                    <p className="border-b border-black pb-[1px]">Data <span className="float-right">{new Date(order.createdAt).toLocaleDateString()}</span></p>
+                    <p className="border-b border-black pb-[1px]">Status <span className="float-right font-bold">{order.status}</span></p>
                 </div>
             </section>
             <section className="flex justify-between text-[9px] mb-2">
