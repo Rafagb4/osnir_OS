@@ -64,7 +64,7 @@ export default function Dashboard({ initialOrders }: DashboardProps) {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
           <StatCard icon={ClipboardList} value={totalOrders} label="OS" color="text-white" bgColor="bg-teal-700" href="/orders" />
-          <StatCard icon={Users} value={totalCustomers} label="Clientes" color="text-white" bgColor="bg-blue-500" href="/clients/new" />
+          <StatCard icon={Users} value={totalCustomers} label="Clientes" color="text-white" bgColor="bg-blue-500" href="/clients" />
           <StatCard icon={Wrench} value={totalServices} label="Serviços" color="text-white" bgColor="bg-orange-400" href="/services" />
           <StatCard icon={Box} value="N/A" label="Produtos" color="text-white" bgColor="bg-red-500" href="/products" />
         </div>

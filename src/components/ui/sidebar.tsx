@@ -25,7 +25,7 @@ const NavLink = ({ href, icon: Icon, children, onClick }: { href: string; icon: 
                  (href === "/products" && pathname.startsWith("/products")) ||
                  (href === "/services" && pathname.startsWith("/services")) ||
                  (href === "/settings" && pathname.startsWith("/settings")) || 
-                 (href === "/clients/new" && pathname.startsWith("/clients"));
+                 (href === "/clients" && pathname.startsWith("/clients"));
 
   return (
     <Link href={href} onClick={onClick} className={cn(
@@ -97,7 +97,7 @@ function SidebarContent() {
           Cadastros
         </div>
         <nav className="flex flex-col px-4 space-y-1">
-           <NavLink href="/clients/new" icon={Users} onClick={close}>Clientes</NavLink>
+           <NavLink href="/clients" icon={Users} onClick={close}>Clientes</NavLink>
            <NavLink href="/products" icon={Box} onClick={close}>Produtos</NavLink>
            <NavLink href="/services" icon={Wrench} onClick={close}>Serviços</NavLink>
            <NavLink href="#" icon={Tag} onClick={close}>Categorias</NavLink>

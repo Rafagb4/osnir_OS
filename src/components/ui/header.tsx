@@ -20,6 +20,7 @@ function getTitle(pathname: string): string {
     if (pathname.startsWith('/settings/company')) return 'Dados da Empresa';
     if (pathname.startsWith('/settings')) return 'Configurações';
     if (pathname.startsWith('/clients/new')) return 'Adicionar Cliente';
+    if (pathname.startsWith('/clients')) return 'Clientes';
     return 'WG Diesel';
 }
 
@@ -51,7 +52,7 @@ export default function Header() {
     }
     
     const showBackButton = pathname.startsWith('/settings');
-    const showSearchButton = pathname.startsWith('/products') || pathname.startsWith('/services');
+    const showSearchButton = pathname.startsWith('/products') || pathname.startsWith('/services') || pathname.startsWith('/clients');
 
     return (
         <header className="bg-blue-600 flex items-center px-4 h-14 text-white shadow-md shrink-0">

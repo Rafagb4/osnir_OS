@@ -111,7 +111,7 @@ export default function AddClientPage() {
         title: 'Sucesso!',
         description: 'Novo cliente adicionado.',
       });
-      router.back();
+      router.push('/clients');
     } catch (error) {
       console.error("Failed to save new client:", error);
       toast({
