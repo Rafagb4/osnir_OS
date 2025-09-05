@@ -242,7 +242,7 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 <span>Total de Serviços</span>
                                 <span>{servicesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
-                             <div className="flex justify-between font-medium text-gray-700 items-center">
+                            <div className="flex justify-between font-medium text-gray-700 items-center">
                                 <span>Descontos</span>
                                 {discount > 0 ? (
                                     <span 
