@@ -1,0 +1,76 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import type { Service } from '@/lib/types';
+import { getServices } from '@/lib/data';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+type ServiceListProps = {
+  onSelectService: (service: Service) => void;
+};
+
+export default function ServiceList({ onSelectService }: ServiceListProps) {
+  const [services, setServices] = useState<Service[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const loadData = useCallback(() => {
+    const savedServices = localStorage.getItem('services');
+    if (savedServices) {
+      setServices(JSON.parse(savedServices));
+    } else {
+      const initialServices = getServices();
+      setServices(initialServices);
+      localStorage.setItem('services', JSON.stringify(initialServices));
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+    window.addEventListener('storage', loadData);
+    return () => {
+      window.removeEventListener('storage', loadData);
+    };
+  }, [loadData]);
+
+  const filteredServices = services.filter((service) =>
+    service.description.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="relative mb-4">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+        <Input
+          type="text"
+          placeholder="Buscar serviço..."
+          className="pl-10"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+      <ScrollArea className="flex-grow">
+        <ul className="divide-y divide-gray-200">
+          {filteredServices.map((service) => (
+            <li
+              key={service.id}
+              className="flex justify-between items-center px-2 py-3 cursor-pointer hover:bg-gray-50"
+              onClick={() => onSelectService(service)}
+            >
+              <span className="text-sm font-medium">{service.description}</span>
+              <span className="text-sm">
+                {service.price > 0 ? service.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : ''}
+              </span>
+            </li>
+          ))}
+          {filteredServices.length === 0 && (
+            <div className="text-center py-10 text-muted-foreground">
+              <p>Nenhum serviço encontrado.</p>
+            </div>
+          )}
+        </ul>
+      </ScrollArea>
+    </div>
+  );
+}

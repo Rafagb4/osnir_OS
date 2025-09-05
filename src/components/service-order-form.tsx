@@ -8,13 +8,15 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { ServiceOrder, ServiceOrderItem } from '@/lib/types';
-import { Plus, Minus, X, Wrench, Box, List } from 'lucide-react';
+import type { ServiceOrder, ServiceOrderItem, Product, Service } from '@/lib/types';
+import { Plus, Minus, X, Wrench, Box } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import ProductList from './product-list';
+import ServiceList from './service-list';
+
 
 const itemSchema = z.object({
   description: z.string().min(1, 'A descrição é obrigatória.'),
@@ -51,6 +53,8 @@ type ServiceOrderFormProps = {
 
 export default function ServiceOrderForm({ onSubmit, initialData, submitButtonText }: ServiceOrderFormProps) {
   const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
+  const [isProductListOpen, setIsProductListOpen] = useState(false);
+  const [isServiceListOpen, setIsServiceListOpen] = useState(false);
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [isFabOpen, setIsFabOpen] = useState(false);
 
@@ -64,7 +68,7 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
       description: '',
       urgency: 'Média',
       equipments: '',
-      items: [{ description: '', quantity: 1, price: 0 }],
+      items: [],
       discount: 0,
       notes: '',
       status: 'Aberta',
@@ -115,6 +119,25 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
     setEditingItemIndex(index);
     setIsItemDialogOpen(true);
   };
+
+  const handleSelectProduct = (product: Product) => {
+    append({
+      description: product.description,
+      quantity: 1,
+      price: product.salePrice,
+    });
+    setIsProductListOpen(false);
+  };
+  
+  const handleSelectService = (service: Service) => {
+    append({
+      description: service.description,
+      quantity: 1,
+      price: service.price,
+    });
+    setIsServiceListOpen(false);
+  };
+
 
   const onFormSubmit = (values: EditOrderFormValues) => {
     onSubmit(values);
@@ -188,7 +211,7 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
                 <TabsContent value="items" className="p-0 -mx-4 sm:-mx-6">
                      <div className="divide-y divide-gray-200">
                          {fields.map((field, index) => (
-                         <section key={field.id} className="flex justify-between items-center px-4 py-4" onClick={() => handleEditItem(index)}>
+                         <section key={field.id} className="flex justify-between items-center px-4 py-4 cursor-pointer" onClick={() => handleEditItem(index)}>
                             <div>
                                 <p className="font-bold text-sm">{field.description}</p>
                                 <p className="text-base">{field.quantity} x {field.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
@@ -210,6 +233,12 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
                             </div>
                         </section>
                         ))}
+                        {fields.length === 0 && (
+                            <div className="text-center py-10 text-gray-500">
+                                <p>Nenhum item adicionado ainda.</p>
+                                <p className="text-sm">Use o botão '+' para começar.</p>
+                            </div>
+                        )}
                      </div>
                 </TabsContent>
 
@@ -241,37 +270,35 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
             </div>
         </Tabs>
 
-        <div className="fixed bottom-6 right-6 flex flex-col items-center gap-2">
+        <div className="fixed bottom-6 right-6 flex flex-col items-center gap-2 z-50">
             {isFabOpen && (
                 <div className="flex flex-col items-center gap-3 transition-all duration-300">
                     <Button
                     type="button"
                     className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
                     size="icon"
-                    onClick={handleAddNewItem}
+                    onClick={() => { setIsServiceListOpen(true); setIsFabOpen(false); }}
                     >
-                    <List/>
+                    <Wrench/>
                     </Button>
-                    <Button asChild type="button" className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100" size="icon">
-                    <Link href="/products">
+                    <Button 
+                        type="button" 
+                        className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100" 
+                        size="icon"
+                        onClick={() => { setIsProductListOpen(true); setIsFabOpen(false); }}
+                    >
                         <Box/>
-                    </Link>
-                    </Button>
-                    <Button asChild type="button" className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100" size="icon">
-                    <Link href="/services">
-                        <Wrench/>
-                    </Link>
                     </Button>
                 </div>
             )}
-            <button
+             <Button
                 type="button"
                 aria-label="Adicionar item"
                 className="bg-teal-400 hover:bg-teal-500 active:bg-teal-600 text-black rounded-full w-14 h-14 flex items-center justify-center shadow-lg transition-transform duration-200"
                 onClick={() => setIsFabOpen(!isFabOpen)}
             >
                 {isFabOpen ? <X className="text-2xl" /> : <Plus className="text-2xl" />}
-            </button>
+            </Button>
         </div>
 
         <div className="bg-white border-t p-4 mt-auto">
@@ -286,6 +313,24 @@ export default function ServiceOrderForm({ onSubmit, initialData, submitButtonTe
         onSubmit={handleItemSubmit}
         defaultValues={editingItemIndex !== null ? items[editingItemIndex] : undefined}
       />}
+
+       <Dialog open={isProductListOpen} onOpenChange={setIsProductListOpen}>
+          <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
+            <DialogHeader>
+                <DialogTitle>Selecionar Produto</DialogTitle>
+            </DialogHeader>
+            <ProductList onSelectProduct={handleSelectProduct} />
+          </DialogContent>
+       </Dialog>
+
+       <Dialog open={isServiceListOpen} onOpenChange={setIsServiceListOpen}>
+           <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
+              <DialogHeader>
+                  <DialogTitle>Selecionar Serviço</DialogTitle>
+              </DialogHeader>
+              <ServiceList onSelectService={handleSelectService} />
+            </DialogContent>
+       </Dialog>
     </form>
     </Form>
   );
@@ -308,6 +353,11 @@ function ItemDialog({ isOpen, onOpenChange, onSubmit, defaultValues }: ItemDialo
     itemForm.reset(defaultValues || { description: '', quantity: 1, price: 0 });
   }, [defaultValues, itemForm]);
 
+  const handleManualSubmit = (data: ItemFormValues) => {
+    onSubmit(data);
+    itemForm.reset();
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -315,7 +365,7 @@ function ItemDialog({ isOpen, onOpenChange, onSubmit, defaultValues }: ItemDialo
           <DialogTitle>{defaultValues ? 'Editar Item' : 'Adicionar Novo Item'}</DialogTitle>
         </DialogHeader>
         <Form {...itemForm}>
-            <form onSubmit={itemForm.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={itemForm.handleSubmit(handleManualSubmit)} className="space-y-4">
                 <FormField
                     control={itemForm.control}
                     name="description"

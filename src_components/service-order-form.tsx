@@ -1,0 +1,412 @@
+
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, useFieldArray } from 'react-hook-form';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import type { ServiceOrder, ServiceOrderItem, Product, Service } from '@/lib/types';
+import { Plus, Minus, X, Wrench, Box } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { useEffect, useState } from 'react';
+import ProductList from './product-list';
+import ServiceList from './service-list';
+
+
+const itemSchema = z.object({
+  description: z.string().min(1, 'A descrição é obrigatória.'),
+  quantity: z.coerce.number().min(1, 'A quantidade deve ser pelo menos 1.'),
+  price: z.coerce.number().min(0, 'O preço não pode ser negativo.'),
+});
+
+const formSchema = z.object({
+  customerName: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres.'),
+  customerPhone: z.string().min(10, 'O número de telefone parece muito curto.'),
+  status: z.enum(['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado', 'Em Orçamento']),
+  createdAt: z.string(),
+  deliveryDate: z.string().optional(),
+  equipments: z.string().min(1, 'Equipamentos é obrigatório.'),
+  reportedDefects: z.string().optional(),
+  description: z.string().min(10, 'Forneça um relatório técnico detalhado.'), // Laudo Técnico
+  notes: z.string().optional(), // Garantia
+  items: z.array(itemSchema).min(1, 'Pelo menos um item de serviço é necessário.'),
+  discount: z.coerce.number().min(0, 'O desconto não pode ser negativo.').default(0),
+  serviceType: z.string(),
+  location: z.string(),
+  urgency: z.enum(['Baixa', 'Média', 'Alta']),
+});
+
+type EditOrderFormValues = z.infer<typeof formSchema>;
+type ItemFormValues = z.infer<typeof itemSchema>;
+
+
+type ServiceOrderFormProps = {
+  onSubmit: (data: Omit<ServiceOrder, 'id' | 'createdAt' | 'status'>) => void;
+  initialData?: ServiceOrder;
+  submitButtonText: string;
+};
+
+export default function ServiceOrderForm({ onSubmit, initialData, submitButtonText }: ServiceOrderFormProps) {
+  const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
+  const [isProductListOpen, setIsProductListOpen] = useState(false);
+  const [isServiceListOpen, setIsServiceListOpen] = useState(false);
+  const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
+  const [isFabOpen, setIsFabOpen] = useState(false);
+
+  const form = useForm<EditOrderFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      customerName: '',
+      customerPhone: '',
+      serviceType: '',
+      location: '',
+      description: '',
+      urgency: 'Média',
+      equipments: '',
+      items: [],
+      discount: 0,
+      notes: '',
+      status: 'Aberta',
+      createdAt: new Date().toISOString().split('T')[0],
+      deliveryDate: '',
+      reportedDefects: '',
+    },
+  });
+
+  useEffect(() => {
+    if (initialData) {
+      form.reset({
+        ...initialData,
+        deliveryDate: initialData.deliveryDate ? initialData.deliveryDate.split('T')[0] : '',
+        createdAt: initialData.createdAt ? initialData.createdAt.split('T')[0] : '',
+        status: initialData.status || 'Aberta',
+      });
+    }
+  }, [initialData, form]);
+
+  const { fields, append, remove, update } = useFieldArray({
+    control: form.control,
+    name: "items"
+  });
+  
+  const items = form.watch('items');
+  const discount = form.watch('discount');
+  const subtotal = (items || []).reduce((acc, item) => acc + (item.price || 0) * (item.quantity || 0), 0);
+  const total = subtotal - (discount || 0);
+
+  const handleItemSubmit = (data: ItemFormValues) => {
+    if (editingItemIndex !== null) {
+      update(editingItemIndex, data);
+    } else {
+      append(data);
+    }
+    setEditingItemIndex(null);
+    setIsItemDialogOpen(false);
+  };
+  
+  const handleAddNewItem = () => {
+    setEditingItemIndex(null);
+    setIsFabOpen(false);
+    setIsItemDialogOpen(true);
+  };
+  
+  const handleEditItem = (index: number) => {
+    setEditingItemIndex(index);
+    setIsItemDialogOpen(true);
+  };
+
+  const handleSelectProduct = (product: Product) => {
+    append({
+      description: product.description,
+      quantity: 1,
+      price: product.salePrice,
+    });
+    setIsProductListOpen(false);
+  };
+  
+  const handleSelectService = (service: Service) => {
+    append({
+      description: service.description,
+      quantity: 1,
+      price: service.price,
+    });
+    setIsServiceListOpen(false);
+  };
+
+
+  const onFormSubmit = (values: EditOrderFormValues) => {
+    onSubmit(values);
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onFormSubmit)} className="flex flex-col h-full">
+        <Tabs defaultValue="resumo" className="w-full flex-1">
+            <TabsList className="w-full justify-around rounded-none border-b">
+                <TabsTrigger value="resumo" className="text-xs sm:text-sm uppercase tracking-widest">RESUMO</TabsTrigger>
+                <TabsTrigger value="items" className="text-xs sm:text-sm uppercase tracking-widest">ITENS</TabsTrigger>
+                <TabsTrigger value="detalhes" className="text-xs sm:text-sm uppercase tracking-widest">DETALHES</TabsTrigger>
+            </TabsList>
+            
+            <div className="px-4 sm:px-6 py-4 space-y-4 max-w-2xl mx-auto pb-24 h-full overflow-y-auto">
+                 <TabsContent value="resumo">
+                    <div className="space-y-4">
+                        <FormField control={form.control} name="customerName" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Cliente</FormLabel>
+                                <FormControl><Input {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}/>
+                        <FormField control={form.control} name="status" render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Status</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="Aberta">Aberta</SelectItem>
+                                        <SelectItem value="Agendada">Agendada</SelectItem>
+                                        <SelectItem value="Em Progresso">Em Progresso</SelectItem>
+                                        <SelectItem value="Concluída">Concluída</SelectItem>
+                                        <SelectItem value="Finalizado">Finalizado</SelectItem>
+                                        <SelectItem value="Em Orçamento">Em Orçamento</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}/>
+                         <FormField control={form.control} name="createdAt" render={({ field }) => (
+                            <FormItem className="w-44">
+                                <FormLabel>Data da OS</FormLabel>
+                                <FormControl><Input type="date" {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}/>
+                        <div className="space-y-2 mt-6">
+                            <div className="flex justify-between font-semibold text-gray-900">
+                                <span>SubTotal</span>
+                                <span>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                            </div>
+                            <FormField control={form.control} name="discount" render={({ field }) => (
+                               <div className="flex justify-between font-semibold text-gray-900 items-center">
+                                    <span>Descontos</span>
+                                    <Input type="number" step="0.01" {...field} className="w-28 text-right" />
+                                </div>
+                            )}/>
+                            <hr className="border-t border-gray-300 my-2" />
+                             <div className="flex justify-between text-teal-500 font-semibold text-lg tracking-wide">
+                                <span>TOTAL</span>
+                                <span>{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </TabsContent>
+
+                <TabsContent value="items" className="p-0 -mx-4 sm:-mx-6">
+                     <div className="divide-y divide-gray-200">
+                         {fields.map((field, index) => (
+                         <section key={field.id} className="flex justify-between items-center px-4 py-4 cursor-pointer" onClick={() => handleEditItem(index)}>
+                            <div>
+                                <p className="font-bold text-sm">{field.description}</p>
+                                <p className="text-base">{field.quantity} x {field.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+                            </div>
+                            <div className="flex items-center">
+                                <p className="font-bold text-base mr-3">
+                                    {(field.quantity * field.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                </p>
+                                <Button
+                                    type="button"
+                                    aria-label={`Remover ${field.description}`}
+                                    variant="destructive"
+                                    size="icon"
+                                    className="rounded-full w-7 h-7"
+                                    onClick={(e) => { e.stopPropagation(); remove(index); }}
+                                >
+                                    <Minus className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        </section>
+                        ))}
+                        {fields.length === 0 && (
+                            <div className="text-center py-10 text-gray-500">
+                                <p>Nenhum item adicionado ainda.</p>
+                                <p className="text-sm">Use o botão '+' para começar.</p>
+                            </div>
+                        )}
+                     </div>
+                </TabsContent>
+
+                <TabsContent value="detalhes">
+                    <Card>
+                        <CardContent className="p-6 space-y-4">
+                             <FormField control={form.control} name="deliveryDate" render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Data de Entrega</FormLabel>
+                                    <FormControl><Input type="date" {...field} className="w-44"/></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}/>
+                            <FormField control={form.control} name="equipments" render={({ field }) => (
+                                <FormItem><FormLabel>Equipamentos</FormLabel><FormControl><Textarea rows={3} placeholder="Equipamentos" {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name="reportedDefects" render={({ field }) => (
+                                <FormItem><FormLabel>Defeitos Relatados</FormLabel><FormControl><Textarea rows={3} placeholder="Defeitos relatados pelo cliente" {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name="description" render={({ field }) => (
+                                <FormItem><FormLabel>Relatório Técnico</FormLabel><FormControl><Textarea rows={3} placeholder="Relatório técnico detalhado" {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                            <FormField control={form.control} name="notes" render={({ field }) => (
+                                <FormItem><FormLabel>Garantia / Observações</FormLabel><FormControl><Textarea rows={3} placeholder="Detalhes da garantia e outras observações" {...field} /></FormControl><FormMessage /></FormItem>
+                            )}/>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </div>
+        </Tabs>
+
+        <div className="fixed bottom-6 right-6 flex flex-col items-center gap-2 z-50">
+            {isFabOpen && (
+                <div className="flex flex-col items-center gap-3 transition-all duration-300">
+                    <Button
+                    type="button"
+                    className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100"
+                    size="icon"
+                    onClick={() => { setIsServiceListOpen(true); setIsFabOpen(false); }}
+                    >
+                    <Wrench/>
+                    </Button>
+                    <Button 
+                        type="button" 
+                        className="rounded-full w-12 h-12 bg-white text-gray-700 shadow-md hover:bg-gray-100" 
+                        size="icon"
+                        onClick={() => { setIsProductListOpen(true); setIsFabOpen(false); }}
+                    >
+                        <Box/>
+                    </Button>
+                </div>
+            )}
+             <Button
+                type="button"
+                aria-label="Adicionar item"
+                className="bg-teal-400 hover:bg-teal-500 active:bg-teal-600 text-black rounded-full w-14 h-14 flex items-center justify-center shadow-lg transition-transform duration-200"
+                onClick={() => setIsFabOpen(!isFabOpen)}
+            >
+                {isFabOpen ? <X className="text-2xl" /> : <Plus className="text-2xl" />}
+            </Button>
+        </div>
+
+        <div className="bg-white border-t p-4 mt-auto">
+             <Button type="submit" className="w-full" size="lg">
+                {submitButtonText}
+            </Button>
+        </div>
+
+       {isItemDialogOpen && <ItemDialog
+        isOpen={isItemDialogOpen}
+        onOpenChange={setIsItemDialogOpen}
+        onSubmit={handleItemSubmit}
+        defaultValues={editingItemIndex !== null ? items[editingItemIndex] : undefined}
+      />}
+
+       <Dialog open={isProductListOpen} onOpenChange={setIsProductListOpen}>
+          <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
+            <DialogHeader>
+                <DialogTitle>Selecionar Produto</DialogTitle>
+            </DialogHeader>
+            <ProductList onSelectProduct={handleSelectProduct} />
+          </DialogContent>
+       </Dialog>
+
+       <Dialog open={isServiceListOpen} onOpenChange={setIsServiceListOpen}>
+           <DialogContent className="max-w-2xl h-[80vh] flex flex-col">
+              <DialogHeader>
+                  <DialogTitle>Selecionar Serviço</DialogTitle>
+              </DialogHeader>
+              <ServiceList onSelectService={handleSelectService} />
+            </DialogContent>
+       </Dialog>
+    </form>
+    </Form>
+  );
+}
+
+type ItemDialogProps = {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onSubmit: (data: ItemFormValues) => void;
+  defaultValues?: ItemFormValues;
+}
+
+function ItemDialog({ isOpen, onOpenChange, onSubmit, defaultValues }: ItemDialogProps) {
+  const itemForm = useForm<ItemFormValues>({
+    resolver: zodResolver(itemSchema),
+    defaultValues: defaultValues || { description: '', quantity: 1, price: 0 },
+  });
+  
+  useEffect(() => {
+    itemForm.reset(defaultValues || { description: '', quantity: 1, price: 0 });
+  }, [defaultValues, itemForm]);
+
+  const handleManualSubmit = (data: ItemFormValues) => {
+    onSubmit(data);
+    itemForm.reset();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{defaultValues ? 'Editar Item' : 'Adicionar Novo Item'}</DialogTitle>
+        </DialogHeader>
+        <Form {...itemForm}>
+            <form onSubmit={itemForm.handleSubmit(handleManualSubmit)} className="space-y-4">
+                <FormField
+                    control={itemForm.control}
+                    name="description"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Descrição</FormLabel>
+                            <FormControl><Input placeholder="Descrição do item" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={itemForm.control}
+                    name="quantity"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Quantidade</FormLabel>
+                            <FormControl><Input type="number" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={itemForm.control}
+                    name="price"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Preço Unitário</FormLabel>
+                            <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <DialogFooter>
+                    <DialogClose asChild><Button type="button" variant="secondary">Cancelar</Button></DialogClose>
+                    <Button type="submit">Salvar Item</Button>
+                </DialogFooter>
+            </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
