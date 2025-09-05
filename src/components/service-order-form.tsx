@@ -230,17 +230,17 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                             </FormItem>
                         )}/>
                         <div className="space-y-2 mt-6">
-                            <div className="flex justify-between font-medium text-gray-700">
-                                <span>Total de Serviços</span>
-                                <span>{servicesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-                            </div>
-                             <div className="flex justify-between font-medium text-gray-700">
-                                <span>Total de Produtos</span>
-                                <span>{productsTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
-                            </div>
                             <div className="flex justify-between font-semibold text-gray-900">
                                 <span>SubTotal</span>
                                 <span>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                            </div>
+                            <div className="flex justify-between font-medium text-gray-700">
+                                <span>Total de Produtos</span>
+                                <span>{productsTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                            </div>
+                            <div className="flex justify-between font-medium text-gray-700">
+                                <span>Total de Serviços</span>
+                                <span>{servicesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
                              <div className="flex justify-between font-medium text-gray-700 items-center">
                                 <span>Descontos</span>
