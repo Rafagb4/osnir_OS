@@ -149,7 +149,7 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
 
   const handleSelectProduct = (product: Product) => {
     append({
-      id: product.id,
+      id: `item-${Date.now()}`,
       type: 'product',
       description: product.description,
       quantity: 1,
@@ -160,7 +160,7 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
   
   const handleSelectService = (service: Service) => {
     append({
-      id: service.id,
+      id: `item-${Date.now()}`,
       type: 'service',
       description: service.description,
       quantity: 1,
@@ -177,7 +177,14 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
 
 
   const onFormSubmit = (values: EditOrderFormValues) => {
-    onSubmit(values);
+    const dataToSubmit = {
+      ...values,
+      items: values.items.map(item => ({
+        ...item,
+        type: item.type || 'service', // Ensure type is set
+      })),
+    };
+    onSubmit(dataToSubmit);
   }
 
   return (
@@ -242,7 +249,7 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 <span>Serviços</span>
                                 <span>{servicesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                             </div>
-                            {discount > 0 && (
+                             {discount > 0 && (
                                 <div className="flex justify-between font-medium text-red-600">
                                     <span>Desconto Aplicado</span>
                                     <span>- {discount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
@@ -562,5 +569,7 @@ function DiscountDialog({ isOpen, onOpenChange, onSubmit, defaultValue }: Discou
         </Dialog>
     );
 }
+
+    
 
     
