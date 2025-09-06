@@ -123,7 +123,7 @@ export default function EditOrderPage() {
            Editar Ordem de Serviço
           </h1>
           <div className="flex items-center space-x-1">
-             <Button variant="ghost" onClick={() => formRef.current?.submit()} className="text-white hover:bg-blue-700 hover:text-white font-semibold">
+             <Button variant="ghost" onClick={() => formRef.current?.submit()} className="text-white hover:bg-blue-700 hover:text-white font-semibold px-4">
                 Salvar
              </Button>
             <AlertDialog>
