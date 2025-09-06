@@ -14,7 +14,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { useSidebar } from '@/hooks/use-sidebar';
 import { useState, useEffect } from 'react';
 
@@ -118,12 +118,6 @@ export function MobileSidebar() {
   return (
     <Sheet open={isOpen} onOpenChange={close}>
       <SheetContent side="left" className="p-0 flex flex-col w-72">
-        <SheetHeader>
-          <SheetTitle className="sr-only">Menu</SheetTitle>
-          <SheetDescription className="sr-only">
-            Navegação principal do aplicativo
-          </SheetDescription>
-        </SheetHeader>
         <SidebarContent />
       </SheetContent>
     </Sheet>
