@@ -243,14 +243,14 @@ export default function ServiceOrderPage() {
              {/* Warranty & Totals */}
             <section className="flex justify-between text-[9px] mb-4">
                 <div className="w-[60%]">
-                    {order.notes && (
-                        <div>
-                            <div className="border-t border-b border-black py-1 mb-1">
-                                <p className="font-bold text-center">Garantia</p>
-                            </div>
-                            <p>{order.notes}</p>
+                    <div>
+                        <div className="border-t border-b border-black py-1 mb-1">
+                            <p className="font-bold">Garantia</p>
                         </div>
-                    )}
+                        <div className="border border-black p-1 min-h-[50px]">
+                           <p>{order.notes}</p>
+                        </div>
+                    </div>
                 </div>
                 <div className="w-[38%] font-semibold">
                     <div className="flex justify-between border-t border-b border-black py-1">
