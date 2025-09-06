@@ -5,7 +5,7 @@ import { useRef } from 'react';
 import type { ServiceOrder } from '@/lib/types';
 import ServiceOrderForm, { type ServiceOrderFormHandle } from '@/components/service-order-form';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -55,17 +55,15 @@ export default function NewOrderPage() {
   
   return (
     <div className="h-screen bg-gray-100 flex flex-col">
-       <header className="bg-blue-600 flex items-center justify-between px-4 h-14 border-b border-gray-200 no-print shrink-0">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild className="text-white hover:bg-blue-700 hover:text-white -ml-2">
-            <Link href="/orders">
-              <ArrowLeft />
-            </Link>
-          </Button>
-          <h1 className="text-lg font-semibold text-white">Nova Ordem de Serviço</h1>
-        </div>
-        <Button variant="ghost" size="icon" onClick={() => formRef.current?.submit()} className="text-white hover:bg-blue-700 hover:text-white">
-            <Check />
+       <header className="bg-blue-600 flex items-center justify-between px-3 sm:px-4 py-3 text-white shrink-0">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} className="text-white hover:bg-blue-700 hover:text-white">
+            <ArrowLeft />
+        </Button>
+        <h1 className="font-semibold text-lg sm:text-xl leading-none select-none">
+          Nova Ordem de Serviço
+        </h1>
+        <Button variant="ghost" onClick={() => formRef.current?.submit()} className="text-white hover:bg-blue-700 hover:text-white font-semibold px-4">
+            Salvar
         </Button>
       </header>
        <main className="flex-1 overflow-y-auto">
