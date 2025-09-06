@@ -93,7 +93,6 @@ export default function ServiceOrderPage() {
   const total = subtotal - (order.discount || 0);
 
   const reportedDefectsList = order.reportedDefects?.split('\n').filter(d => d.trim() !== '') || [];
-  const technicalReportList = order.description?.split('\n').filter(d => d.trim() !== '') || [];
 
   const handlePrint = () => {
     window.print();
@@ -202,11 +201,11 @@ export default function ServiceOrderPage() {
             )}
 
             {/* Technical Report */}
-            {technicalReportList.length > 0 && (
+            {order.description && (
               <section className="mb-4 text-[9px]">
                   <p className="font-semibold text-center mb-1">Laudo Tecnico</p>
-                  <div className="border border-black p-1 min-h-[60px]">
-                      {technicalReportList.map((l, i) => <p key={i}>{String(i + 1).padStart(2, '0')}: {l}</p>)}
+                  <div className="border border-black p-1 min-h-[60px] whitespace-pre-wrap">
+                      {order.description}
                   </div>
               </section>
             )}
@@ -294,3 +293,5 @@ export default function ServiceOrderPage() {
     </div>
   );
 }
+
+    
