@@ -186,15 +186,8 @@ export default function ServiceOrderPage() {
              {/* Equipment */}
             <section className="mb-4 text-[9px]">
                 <p className="font-semibold text-center mb-1">Equipamentos</p>
-                <div className="border border-black p-1 min-h-[50px]">
-                    <div className="flex justify-between">
-                        <span>Veículo: {order.equipments}</span>
-                        <span>Data: {order.deliveryDate ? new Date(order.deliveryDate).toLocaleDateString() : 'N/A'}</span>
-                    </div>
-                     <div className="flex justify-between">
-                        <span>Placa: {order.plate || 'N/A'}</span>
-                        <span>Km: {order.km || 'N/A'}</span>
-                    </div>
+                <div className="border border-black p-1 min-h-[50px] whitespace-pre-wrap">
+                    {order.equipments}
                 </div>
             </section>
 
@@ -269,9 +262,7 @@ export default function ServiceOrderPage() {
                     <div className="border-t border-b border-black py-1 mb-1">
                         <p className="font-bold">Garantia</p>
                     </div>
-                    <div className="p-1 min-h-[50px]">
-                        <p>{order.notes}</p>
-                    </div>
+                    <p className="whitespace-pre-wrap">{order.notes}</p>
                 </div>
                 <div className="w-[38%] font-semibold">
                     <div className="flex justify-between border-t border-b border-black py-1">

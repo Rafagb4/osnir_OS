@@ -338,7 +338,7 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 )}/>
                              </div>
                             <FormField control={form.control} name="equipments" render={({ field }) => (
-                                <FormItem><FormLabel>Equipamentos</FormLabel><FormControl><Textarea rows={3} placeholder="Equipamentos" {...field} /></FormControl><FormMessage /></FormItem>
+                                <FormItem><FormLabel>Equipamentos</FormLabel><FormControl><Textarea rows={3} placeholder="Descreva o veículo, placa, km, motorista, etc." {...field} /></FormControl><FormMessage /></FormItem>
                             )}/>
                             <FormField control={form.control} name="reportedDefects" render={({ field }) => (
                                 <FormItem><FormLabel>Defeitos Relatados</FormLabel><FormControl><Textarea rows={3} placeholder="Defeitos relatados pelo cliente" {...field} /></FormControl><FormMessage /></FormItem>
