@@ -269,7 +269,7 @@ export default function ServiceOrderPage() {
                     <div className="border-t border-b border-black py-1 mb-1">
                         <p className="font-bold">Garantia</p>
                     </div>
-                    <div className="border border-black p-1 min-h-[50px]">
+                    <div className="p-1 min-h-[50px]">
                         <p>{order.notes}</p>
                     </div>
                 </div>
