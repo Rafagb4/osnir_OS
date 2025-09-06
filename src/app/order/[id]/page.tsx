@@ -252,7 +252,7 @@ export default function ServiceOrderPage() {
             {/* Products Table */}
             {products.length > 0 && (
                 <section className="mb-4 text-[9px]">
-                    <p className="font-semibold text-center mb-1">Peças / Produtos</p>
+                    <p className="font-semibold text-center mb-1">Produtos</p>
                     <table className="w-full border-collapse border border-black text-left">
                         <thead>
                             <tr>
@@ -287,7 +287,7 @@ export default function ServiceOrderPage() {
              {/* Warranty & Totals */}
             <section className="flex justify-between text-[9px] mb-4">
                 <div className="w-[60%]">
-                     <div className="border-t border-b border-black py-1 mb-1">
+                    <div className="border-t border-b border-black py-1 mb-1">
                         <p className="font-bold">Garantia</p>
                     </div>
                     <p className="whitespace-pre-wrap">{order.notes}</p>
