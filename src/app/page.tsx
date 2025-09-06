@@ -23,7 +23,6 @@ export default function Home() {
       }
     } catch (error) {
         console.error("Failed to load or parse orders:", error);
-        // Fallback to initial data if local storage is corrupt
         const initialOrders = getServiceOrders();
         setOrders(initialOrders);
     } finally {
@@ -42,14 +41,19 @@ export default function Home() {
   if (loading) {
     return (
         <div className="p-6">
-            <Skeleton className="h-10 w-32 mb-4 ml-auto" />
+            <div className="flex justify-end mb-4">
+              <Skeleton className="h-10 w-24" />
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
                 <Skeleton className="h-20" />
                 <Skeleton className="h-20" />
                 <Skeleton className="h-20" />
                 <Skeleton className="h-20" />
             </div>
-            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-64 w-full" />
+             <div className="mt-6 text-center">
+                <Skeleton className="h-10 w-40 mx-auto" />
+            </div>
         </div>
     )
   }
@@ -58,3 +62,4 @@ export default function Home() {
       <Dashboard initialOrders={orders} />
   );
 }
+
