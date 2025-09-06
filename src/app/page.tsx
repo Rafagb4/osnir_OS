@@ -10,6 +10,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function Home() {
   const [orders, setOrders] = useState<ServiceOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const loadOrders = useCallback(() => {
     try {
@@ -31,14 +36,16 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    loadOrders();
-    window.addEventListener('storage', loadOrders);
-    return () => {
-      window.removeEventListener('storage', loadOrders);
-    };
-  }, [loadOrders]);
+    if (isClient) {
+        loadOrders();
+        window.addEventListener('storage', loadOrders);
+        return () => {
+          window.removeEventListener('storage', loadOrders);
+        };
+    }
+  }, [isClient, loadOrders]);
   
-  if (loading) {
+  if (loading || !isClient) {
     return (
         <div className="p-6">
             <div className="flex justify-end mb-4">
@@ -62,4 +69,3 @@ export default function Home() {
       <Dashboard initialOrders={orders} />
   );
 }
-
