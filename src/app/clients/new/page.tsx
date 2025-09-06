@@ -97,6 +97,9 @@ export default function AddClientPage() {
   const clientType = form.watch('clientType');
 
   const handleSubmit = (values: ClientFormValues) => {
+    // Apenas o nome é obrigatório, então a validação do Zod já cuida disso.
+    // Se o nome não for fornecido, a submissão falhará e a mensagem de erro será exibida.
+    
     try {
       const newClient: Client = {
         ...values,

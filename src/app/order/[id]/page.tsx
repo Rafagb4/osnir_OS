@@ -171,12 +171,10 @@ export default function ServiceOrderPage() {
                     </div>
                     <div className="font-normal mt-1 text-[9px] leading-snug space-y-0.5">
                       <p className="font-semibold text-[9.5px]">{order.customerName}</p>
-                      {client?.cpf && <p>CPF/CNPJ: {client.cpf}</p>}
-                      {client?.cnpj && <p>CPF/CNPJ: {client.cnpj}</p>}
-                      {client?.address && <p>{client.address}{client.number && `, ${client.number}`}{client.neighborhood && ` - ${client.neighborhood}`}</p>}
-                      {client?.city && <p>{client.city}{client.state && ` / ${client.state}`}{client.cep && ` - CEP: ${client.cep}`}</p>}
-                      {order.customerPhone && <p>Telefone: {order.customerPhone}</p>}
-                      {client?.email && <p>Email: {client.email}</p>}
+                      {client?.cpf && <p>{client.cpf}</p>}
+                      {client?.cnpj && <p>{client.cnpj}</p>}
+                      {client?.email && <p>{client.email}</p>}
+                      {client?.city && <p>{client.city}{client.state && `/${client.state}`}</p>}
                     </div>
                 </div>
                 <div className="w-[38%] border-t border-b border-black">
@@ -322,7 +320,3 @@ export default function ServiceOrderPage() {
     </div>
   );
 }
-
-    
-
-    
