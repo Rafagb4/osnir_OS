@@ -65,26 +65,6 @@ function ServiceOrderListItem({ order, onToggle, isOpen, onDelete }: { order: Se
           <Button aria-label="Enviar" className="bg-blue-600 rounded-md p-3 text-white shadow-md hover:bg-blue-700" size="icon" onClick={handleShare}>
             <Send className="text-lg" />
           </Button>
-           <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button aria-label="Excluir" variant="destructive" className="rounded-md p-3 text-white shadow-md" size="icon">
-                  <Trash className="text-lg" />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Esta ação não pode ser desfeita. Isso irá excluir permanentemente a ordem de serviço
-                    e remover seus dados de nossos servidores.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => onDelete(order.id)}>Excluir</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
         </div>
       )}
     </section>
