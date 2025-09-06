@@ -10,9 +10,9 @@ import Link from 'next/link';
 function getTitle(pathname: string): string {
     if (pathname === '/') return 'Home';
     if (pathname.startsWith('/orders/new')) return 'Nova Ordem de Serviço';
-    if (pathname.startsWith('/order/') && pathname.endsWith('/edit')) return 'Editar Ordem de Serviço';
+    if (pathname.startsWith('/orders/')) return 'Ordem de Serviço';
     if (pathname.startsWith('/order/')) return 'Detalhes da Ordem de Serviço';
-    if (pathname.startsWith('/orders')) return 'Ordens de Serviço';
+    if (pathname.startsWith('/products/new')) return 'Adicionar Produto';
     if (pathname.startsWith('/products')) return 'Produtos';
     if (pathname.startsWith('/services/new')) return 'Adicionar Serviço';
     if (pathname.startsWith('/services')) return 'Serviços';
@@ -40,10 +40,9 @@ export default function Header() {
       '/products/new',
       '/clients/new',
       '/services/new',
-      '/orders/new',
     ]).has(pathname) || 
-    (pathname.startsWith('/order/') && pathname.endsWith('/edit')) ||
-    (pathname.startsWith('/order/') && !pathname.endsWith('/edit'))
+    pathname.startsWith('/order/') ||
+    pathname.startsWith('/orders/')
 
 
     if (hasCustomHeader) {

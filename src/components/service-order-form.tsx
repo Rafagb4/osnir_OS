@@ -52,8 +52,8 @@ type ItemFormValues = z.infer<typeof itemSchema>;
 
 export type ServiceOrderFormProps = {
   onSubmit: (data: Omit<ServiceOrder, 'id' | 'createdAt' | 'status'>) => void;
-  initialData?: ServiceOrder;
-  submitButtonText: string;
+  initialData?: ServiceOrder | null;
+  isNew: boolean;
   hideSubmitButton?: boolean;
 };
 
@@ -62,7 +62,7 @@ export type ServiceOrderFormHandle = {
 };
 
 const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProps>(
-  ({ onSubmit, initialData, submitButtonText, hideSubmitButton = false }, ref) => {
+  ({ onSubmit, initialData, isNew, hideSubmitButton = false }, ref) => {
   const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
   const [isProductListOpen, setIsProductListOpen] = useState(false);
   const [isServiceListOpen, setIsServiceListOpen] = useState(false);
@@ -108,8 +108,25 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
         createdAt: initialData.createdAt ? initialData.createdAt.split('T')[0] : '',
         status: initialData.status || 'Aberta',
       });
+    } else if (isNew) {
+      form.reset({
+        customerName: '',
+        customerPhone: '',
+        serviceType: '',
+        location: '',
+        description: '',
+        urgency: 'Média',
+        equipments: '',
+        items: [],
+        discount: 0,
+        notes: '',
+        status: 'Aberta',
+        createdAt: new Date().toISOString().split('T')[0],
+        deliveryDate: '',
+        reportedDefects: '',
+      });
     }
-  }, [initialData, form]);
+  }, [initialData, isNew, form]);
 
   const { fields, append, remove, update } = useFieldArray({
     control: form.control,
@@ -380,7 +397,7 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
         {!hideSubmitButton && (
           <div className="bg-white border-t p-4 mt-auto">
               <Button type="submit" className="w-full" size="lg">
-                  {submitButtonText}
+                  {isNew ? "CRIAR" : "SALVAR ALTERAÇÕES"}
               </Button>
           </div>
         )}

@@ -55,7 +55,7 @@ function ServiceOrderListItem({ order, onToggle, isOpen, onDelete }: { order: Se
       {isOpen && (
         <div className="flex justify-center space-x-4 action-buttons">
           <Button aria-label="Editar" className="bg-blue-600 rounded-md p-3 text-white shadow-md hover:bg-blue-700" size="icon" asChild>
-            <Link href={`/order/${order.id}/edit`}>
+            <Link href={`/orders/${order.id}`}>
                 <Pencil className="text-lg" />
             </Link>
           </Button>
