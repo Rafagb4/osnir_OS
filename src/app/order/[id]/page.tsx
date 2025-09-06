@@ -90,6 +90,9 @@ export default function ServiceOrderPage() {
   const services = (order.items || []).filter(i => i.type === 'service');
   const products = (order.items || []).filter(i => i.type === 'product');
 
+  const servicesTotal = services.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const productsTotal = products.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
   const subtotal = (order.items || []).reduce((acc, item) => acc + item.price * item.quantity, 0);
   const total = subtotal - (order.discount || 0);
 
@@ -235,6 +238,12 @@ export default function ServiceOrderPage() {
                                 <td className="border border-black px-1 py-[2px] text-right">{(item.quantity * item.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                             </tr>
                         ))}
+                         <tr className="font-bold">
+                            <td colSpan={4} className="border border-black px-1 py-[2px] text-right">Total de serviço</td>
+                            <td className="border border-black px-1 py-[2px] text-right">
+                                {servicesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                            </td>
+                        </tr>
                         </tbody>
                     </table>
                 </section>
@@ -264,6 +273,12 @@ export default function ServiceOrderPage() {
                                 <td className="border border-black px-1 py-[2px] text-right">{(item.quantity * item.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
                             </tr>
                         ))}
+                         <tr className="font-bold">
+                            <td colSpan={4} className="border border-black px-1 py-[2px] text-right">Total de produtos</td>
+                            <td className="border border-black px-1 py-[2px] text-right">
+                                {productsTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                            </td>
+                        </tr>
                         </tbody>
                     </table>
                 </section>
