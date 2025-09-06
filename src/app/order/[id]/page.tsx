@@ -111,7 +111,7 @@ export default function ServiceOrderPage() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>
-             <Link href={`/order/${order.id}/edit`}>
+             <Link href={`/orders/${order.id}`}>
                 <Edit className="mr-2 h-4 w-4" />
                 Editar
              </Link>
@@ -244,10 +244,12 @@ export default function ServiceOrderPage() {
             <section className="flex justify-between text-[9px] mb-4">
                 <div className="w-[60%]">
                     {order.notes && (
-                      <div>
-                        <p className="font-bold">Garantia / Observações</p>
-                        <p>{order.notes}</p>
-                      </div>
+                        <div>
+                            <div className="border-t border-b border-black py-1 mb-1">
+                                <p className="font-bold text-center">Garantia</p>
+                            </div>
+                            <p>{order.notes}</p>
+                        </div>
                     )}
                 </div>
                 <div className="w-[38%] font-semibold">
