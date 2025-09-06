@@ -27,6 +27,7 @@ const clientSchema = z.object({
   neighborhood: z.string().optional(),
   state: z.string().optional(),
   city: z.string().optional(),
+  cep: z.string().optional(),
   notes: z.string().optional(),
 });
 
@@ -88,6 +89,7 @@ export default function AddClientPage() {
       neighborhood: '',
       state: '',
       city: '',
+      cep: '',
       notes: '',
     },
   });
@@ -211,6 +213,8 @@ export default function AddClientPage() {
                         )}
                       />
                   </div>
+                  
+                  <InputField name="cep" placeholder="CEP" control={form.control} />
 
                   <InputField icon={AlignLeft} name="notes" placeholder="Observações" control={form.control} />
                 </div>

@@ -1,5 +1,4 @@
 
-
 export type ServiceOrderStatus = 'Aberta' | 'Agendada' | 'Em Progresso' | 'Concluída' | 'Finalizado' | 'Em Orçamento';
 export type ServiceOrderUrgency = 'Alta' | 'Média' | 'Baixa';
 
@@ -13,6 +12,7 @@ export type ServiceOrderItem = {
 
 export type ServiceOrder = {
   id: string;
+  clientId?: string;
   customerName: string;
   customerPhone: string;
   serviceType: string;
@@ -72,5 +72,6 @@ export type Client = {
   state?: string;
   city?: string;
   notes?: string;
+  cep?: string;
 };
     

@@ -30,6 +30,7 @@ const itemSchema = z.object({
 });
 
 const formSchema = z.object({
+  clientId: z.string().optional(),
   customerName: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres.'),
   customerPhone: z.string().optional(),
   status: z.enum(['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado', 'Em Orçamento']),
@@ -187,6 +188,7 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
   };
 
   const handleSelectClient = (client: Client) => {
+    form.setValue('clientId', client.id);
     form.setValue('customerName', client.name);
     form.setValue('customerPhone', client.mobile || client.phone || '');
     setIsClientListOpen(false);
@@ -586,7 +588,3 @@ function DiscountDialog({ isOpen, onOpenChange, onSubmit, defaultValue }: Discou
         </Dialog>
     );
 }
-
-    
-
-    

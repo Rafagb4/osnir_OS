@@ -5,6 +5,7 @@ import type { ServiceOrder, Technician, Product, Service } from './types';
 const serviceOrders: ServiceOrder[] = [
   {
     id: '3062',
+    clientId: 'C-1',
     customerName: 'Costa Guindastes',
     customerPhone: 'N/A',
     serviceType: 'Manutenção Corretiva',
@@ -33,6 +34,7 @@ const serviceOrders: ServiceOrder[] = [
   },
   {
     id: '1001',
+    clientId: 'C-2',
     customerName: 'João da Silva',
     customerPhone: '(35) 9999-1234',
     serviceType: 'Direção Hidráulica',
@@ -51,6 +53,7 @@ const serviceOrders: ServiceOrder[] = [
   },
   {
     id: '1002',
+    clientId: 'C-3',
     customerName: 'Maria Oliveira',
     customerPhone: '(35) 9888-5678',
     serviceType: 'Motor',

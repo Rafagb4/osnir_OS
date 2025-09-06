@@ -2,7 +2,7 @@
 'use client';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
-import type { ServiceOrder } from '@/lib/types';
+import type { ServiceOrder, Client } from '@/lib/types';
 import { getServiceOrderById as getInitialOrderById } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Printer, Share2, ArrowLeft, Edit } from 'lucide-react';
@@ -15,19 +15,34 @@ export default function ServiceOrderPage() {
   const params = useParams();
   const id = params.id as string;
   const [order, setOrder] = useState<ServiceOrder | null>(null);
+  const [client, setClient] = useState<Client | null>(null);
   const [logoUrl, setLogoUrl] = useState(defaultLogo);
   const [companyData, setCompanyData] = useState<any>({});
-  const [isClient, setIsClient] = useState(false);
+  const [isClientSide, setIsClientSide] = useState(false);
   
   const loadData = useCallback(() => {
     if (id) {
       const savedOrdersRaw = localStorage.getItem('serviceOrders');
+      let foundOrder: ServiceOrder | undefined;
+
       if (savedOrdersRaw) {
         const savedOrders = JSON.parse(savedOrdersRaw) as ServiceOrder[];
-        const foundOrder = savedOrders.find(o => o.id === id);
-        setOrder(foundOrder || getInitialOrderById(id) || null);
+        foundOrder = savedOrders.find(o => o.id === id);
+      } 
+      
+      if (foundOrder) {
+          setOrder(foundOrder);
+          if (foundOrder.clientId) {
+              const clientsRaw = localStorage.getItem('clients');
+              if (clientsRaw) {
+                  const clients = JSON.parse(clientsRaw) as Client[];
+                  const foundClient = clients.find(c => c.id === foundOrder.clientId);
+                  setClient(foundClient || null);
+              }
+          }
       } else {
-         setOrder(getInitialOrderById(id) || null);
+         const initialOrder = getInitialOrderById(id);
+         setOrder(initialOrder || null);
       }
     }
     
@@ -51,7 +66,7 @@ export default function ServiceOrderPage() {
   }, [id]);
 
   useEffect(() => {
-    setIsClient(true);
+    setIsClientSide(true);
     loadData();
 
     const handleStorageChange = () => {
@@ -64,7 +79,7 @@ export default function ServiceOrderPage() {
     }
   }, [id, loadData]);
 
-  if (!isClient) {
+  if (!isClientSide) {
     return <div className="p-8">Carregando...</div>;
   }
   
@@ -151,7 +166,15 @@ export default function ServiceOrderPage() {
                     <div className="border-t border-b border-black py-1">
                         <p>Dados do Cliente</p>
                     </div>
-                    <p className="font-normal mt-1">{order.customerName}</p>
+                    <div className="font-normal mt-1 text-[9px] leading-snug space-y-0.5">
+                      <p className="font-semibold text-[9.5px]">{order.customerName}</p>
+                      {client?.cpf && <p>CPF/CNPJ: {client.cpf}</p>}
+                      {client?.cnpj && <p>CPF/CNPJ: {client.cnpj}</p>}
+                      {client?.address && <p>{client.address}{client.number && `, ${client.number}`}{client.neighborhood && ` - ${client.neighborhood}`}</p>}
+                      {client?.city && <p>{client.city}{client.state && ` / ${client.state}`}{client.cep && ` - CEP: ${client.cep}`}</p>}
+                      {order.customerPhone && <p>Telefone: {order.customerPhone}</p>}
+                      {client?.email && <p>Email: {client.email}</p>}
+                    </div>
                 </div>
                 <div className="w-[38%] border-t border-b border-black">
                     <p className="border-b border-black py-1">Numero da OS <span className="float-right">#{order.id}</span></p>
@@ -243,13 +266,11 @@ export default function ServiceOrderPage() {
              {/* Warranty & Totals */}
             <section className="flex justify-between text-[9px] mb-4">
                 <div className="w-[60%]">
-                    <div>
-                        <div className="border-t border-b border-black py-1 mb-1">
-                            <p className="font-bold">Garantia</p>
-                        </div>
-                        <div className="border border-black p-1 min-h-[50px]">
-                           <p>{order.notes}</p>
-                        </div>
+                    <div className="border-t border-b border-black py-1 mb-1">
+                        <p className="font-bold">Garantia</p>
+                    </div>
+                    <div className="border border-black p-1 min-h-[50px]">
+                        <p>{order.notes}</p>
                     </div>
                 </div>
                 <div className="w-[38%] font-semibold">
