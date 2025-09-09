@@ -2,13 +2,14 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react';
-import type { ServiceOrder } from '@/lib/types';
+import type { ServiceOrder, Product } from '@/lib/types';
 import Dashboard from '@/components/dashboard';
-import { getServiceOrders } from '@/lib/data';
+import { getServiceOrders, getProducts } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
   const [orders, setOrders] = useState<ServiceOrder[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [isClient, setIsClient] = useState(false);
 
@@ -16,7 +17,7 @@ export default function Home() {
     setIsClient(true);
   }, []);
 
-  const loadOrders = useCallback(() => {
+  const loadData = useCallback(() => {
     try {
       const savedOrders = localStorage.getItem('serviceOrders');
       if (savedOrders) {
@@ -26,10 +27,20 @@ export default function Home() {
         setOrders(initialOrders);
         localStorage.setItem('serviceOrders', JSON.stringify(initialOrders));
       }
+      
+      const savedProducts = localStorage.getItem('products');
+      if (savedProducts) {
+        setProducts(JSON.parse(savedProducts));
+      } else {
+        const initialProducts = getProducts();
+        setProducts(initialProducts);
+        localStorage.setItem('products', JSON.stringify(initialProducts));
+      }
+
     } catch (error) {
-        console.error("Failed to load or parse orders:", error);
-        const initialOrders = getServiceOrders();
-        setOrders(initialOrders);
+        console.error("Failed to load or parse data:", error);
+        setOrders(getServiceOrders());
+        setProducts(getProducts());
     } finally {
         setLoading(false);
     }
@@ -37,13 +48,13 @@ export default function Home() {
 
   useEffect(() => {
     if (isClient) {
-        loadOrders();
-        window.addEventListener('storage', loadOrders);
+        loadData();
+        window.addEventListener('storage', loadData);
         return () => {
-          window.removeEventListener('storage', loadOrders);
+          window.removeEventListener('storage', loadData);
         };
     }
-  }, [isClient, loadOrders]);
+  }, [isClient, loadData]);
   
   if (loading || !isClient) {
     return (
@@ -66,6 +77,6 @@ export default function Home() {
   }
 
   return (
-      <Dashboard initialOrders={orders} />
+      <Dashboard orders={orders} products={products} />
   );
 }

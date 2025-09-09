@@ -1,15 +1,17 @@
 
 'use client';
 
-import type { ServiceOrder } from '@/lib/types';
+import type { ServiceOrder, Product } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ClipboardList, Users, Wrench, Box, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 type DashboardProps = {
-  initialOrders: ServiceOrder[];
+  orders: ServiceOrder[];
+  products: Product[];
 };
 
 const StatCard = ({ icon: Icon, value, label, color, bgColor, href }: { icon: React.ElementType, value: string | number, label: string, color: string, bgColor: string, href?: string }) => {
@@ -34,13 +36,14 @@ const StatCard = ({ icon: Icon, value, label, color, bgColor, href }: { icon: Re
     return cardContent;
 };
 
-export default function Dashboard({ initialOrders }: DashboardProps) {
+export default function Dashboard({ orders, products }: DashboardProps) {
   
-  const totalOrders = initialOrders.length;
-  const totalCustomers = new Set(initialOrders.map(o => o.customerName)).size;
-  const totalServices = initialOrders.reduce((acc, order) => acc + order.items.length, 0);
+  const totalOrders = orders.length;
+  const totalCustomers = new Set(orders.map(o => o.customerName)).size;
+  const totalServices = orders.reduce((acc, order) => acc + order.items.filter(i => i.type === 'service').length, 0);
+  const totalProducts = products.length;
 
-  const statusSummary = initialOrders.reduce((acc, order) => {
+  const statusSummary = orders.reduce((acc, order) => {
     const status = order.status;
     if (!acc[status]) {
       acc[status] = { count: 0, value: 0 };
@@ -66,7 +69,7 @@ export default function Dashboard({ initialOrders }: DashboardProps) {
           <StatCard icon={ClipboardList} value={totalOrders} label="OS" color="text-white" bgColor="bg-teal-700" href="/orders" />
           <StatCard icon={Users} value={totalCustomers} label="Clientes" color="text-white" bgColor="bg-blue-500" href="/clients" />
           <StatCard icon={Wrench} value={totalServices} label="Serviços" color="text-white" bgColor="bg-orange-400" href="/services" />
-          <StatCard icon={Box} value="N/A" label="Produtos" color="text-white" bgColor="bg-red-500" href="/products" />
+          <StatCard icon={Box} value={totalProducts} label="Produtos" color="text-white" bgColor="bg-red-500" href="/products" />
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
