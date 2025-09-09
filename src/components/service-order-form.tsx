@@ -31,7 +31,7 @@ const itemSchema = z.object({
 
 const formSchema = z.object({
   clientId: z.string().optional(),
-  customerName: z.string().min(2, 'O nome deve ter pelo menos 2 caracteres.'),
+  customerName: z.string().min(1, 'O nome do cliente é obrigatório.'),
   customerPhone: z.string().optional(),
   status: z.enum(['Aberta', 'Agendada', 'Em Progresso', 'Concluída', 'Finalizado', 'Em Orçamento']),
   createdAt: z.string(),
@@ -40,7 +40,7 @@ const formSchema = z.object({
   reportedDefects: z.string().optional(),
   description: z.string().optional(), // Laudo Técnico
   notes: z.string().optional(), // Garantia
-  items: z.array(itemSchema).min(1, 'Pelo menos um item de serviço é necessário.'),
+  items: z.array(itemSchema),
   discount: z.coerce.number().min(0, 'O desconto não pode ser negativo.').default(0),
   serviceType: z.string().optional(),
   location: z.string().optional(),
@@ -248,13 +248,6 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                                 <FormMessage />
                             </FormItem>
                         )}/>
-                         <FormField control={form.control} name="createdAt" render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Data da OS</FormLabel>
-                                <FormControl><Input type="date" {...field} /></FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}/>
                         <div className="space-y-2 mt-6">
                             <div className="flex justify-between font-medium text-gray-700">
                                 <span>SubTotal</span>
@@ -329,6 +322,13 @@ const ServiceOrderForm = forwardRef<ServiceOrderFormHandle, ServiceOrderFormProp
                     <Card>
                         <CardContent className="p-6 space-y-4">
                              <div className="flex gap-4">
+                                <FormField control={form.control} name="createdAt" render={({ field }) => (
+                                    <FormItem className="flex-1">
+                                        <FormLabel>Data da OS</FormLabel>
+                                        <FormControl><Input type="date" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
                                 <FormField control={form.control} name="deliveryDate" render={({ field }) => (
                                     <FormItem className="flex-1">
                                         <FormLabel>Data de Entrega</FormLabel>
@@ -588,3 +588,5 @@ function DiscountDialog({ isOpen, onOpenChange, onSubmit, defaultValue }: Discou
         </Dialog>
     );
 }
+
+    
