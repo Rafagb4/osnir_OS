@@ -170,7 +170,7 @@ export default function ServiceOrderPage() {
                         <p>Dados do Cliente</p>
                     </div>
                     <div className="font-normal mt-1 text-[10px] leading-snug space-y-0.5">
-                      <p className="font-semibold text-[10.5px]">{order.customerName}</p>
+                      <p className="text-[10.5px]">{order.customerName}</p>
                       {client?.cpf && <p>{client.cpf}</p>}
                       {client?.cnpj && <p>{client.cnpj}</p>}
                       {client?.email && <p>{client.email}</p>}
@@ -292,7 +292,7 @@ export default function ServiceOrderPage() {
                       <p className="whitespace-pre-wrap">{order.notes}</p>
                     </div>
                 </div>
-                <div className="w-[38%] font-semibold">
+                <div className="w-[38%]">
                     <div className="flex justify-between border-t border-b border-black py-1">
                         <span>Subtotal</span>
                         <span>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
@@ -301,7 +301,7 @@ export default function ServiceOrderPage() {
                         <span>Descontos</span>
                         <span>{(order.discount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                     </div>
-                     <div className="flex justify-between border-b border-black py-1 font-bold">
+                     <div className="flex justify-between border-b border-black py-1">
                         <span>Total</span>
                         <span>{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                     </div>
