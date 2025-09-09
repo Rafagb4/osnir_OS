@@ -187,7 +187,7 @@ export default function ServiceOrderPage() {
              {/* Equipment */}
             <section className="mb-4 text-[10px]">
                 <p className="font-semibold text-center mb-1">Equipamentos</p>
-                <div className="border border-black p-1 min-h-[50px] whitespace-pre-wrap">
+                <div className="border border-black p-1 whitespace-pre-wrap">
                     {order.equipments}
                 </div>
             </section>
@@ -196,7 +196,7 @@ export default function ServiceOrderPage() {
             {reportedDefectsList.length > 0 && (
               <section className="mb-4 text-[10px]">
                    <p className="font-semibold text-center mb-1">Defeitos relatados</p>
-                  <div className="border border-black p-1 min-h-[50px]">
+                  <div className="border border-black p-1">
                       {reportedDefectsList.map((defect, i) => <p key={i}>- {defect}</p>)}
                   </div>
               </section>
@@ -206,7 +206,7 @@ export default function ServiceOrderPage() {
             {order.description && (
               <section className="mb-4 text-[10px]">
                   <p className="font-semibold text-center mb-1">Laudo Tecnico</p>
-                  <div className="border border-black p-1 min-h-[60px] whitespace-pre-wrap">
+                  <div className="border border-black p-1 whitespace-pre-wrap">
                       {order.description}
                   </div>
               </section>
