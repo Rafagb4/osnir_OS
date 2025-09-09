@@ -10,15 +10,18 @@ import Link from 'next/link';
 function getTitle(pathname: string): string {
     if (pathname === '/') return 'Home';
     if (pathname.startsWith('/orders/new')) return 'Nova Ordem de Serviço';
-    if (pathname.startsWith('/orders/')) return 'Ordem de Serviço';
+    if (pathname.startsWith('/orders/')) return 'Editar Ordem de Serviço';
     if (pathname.startsWith('/order/')) return 'Detalhes da Ordem de Serviço';
     if (pathname.startsWith('/products/new')) return 'Adicionar Produto';
+    if (pathname.startsWith('/products/')) return 'Editar Produto';
     if (pathname.startsWith('/products')) return 'Produtos';
     if (pathname.startsWith('/services/new')) return 'Adicionar Serviço';
+    if (pathname.startsWith('/services/')) return 'Editar Serviço';
     if (pathname.startsWith('/services')) return 'Serviços';
     if (pathname.startsWith('/settings/company')) return 'Dados da Empresa';
     if (pathname.startsWith('/settings')) return 'Configurações';
     if (pathname.startsWith('/clients/new')) return 'Adicionar Cliente';
+    if (pathname.startsWith('/clients/')) return 'Editar Cliente';
     if (pathname.startsWith('/clients')) return 'Clientes';
     return 'WG Diesel';
 }
@@ -34,7 +37,6 @@ export default function Header() {
         router.back();
     }
 
-    // These pages have their own custom header
     const hasCustomHeader = new Set([
       '/settings/company',
       '/products/new',
@@ -42,7 +44,10 @@ export default function Header() {
       '/services/new',
     ]).has(pathname) || 
     pathname.startsWith('/order/') ||
-    pathname.startsWith('/orders/')
+    pathname.startsWith('/orders/') ||
+    pathname.startsWith('/clients/') ||
+    pathname.startsWith('/products/') ||
+    pathname.startsWith('/services/')
 
 
     if (hasCustomHeader) {

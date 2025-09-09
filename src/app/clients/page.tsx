@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
+import Link from 'next/link';
 
 export default function ClientsPage() {
   const [clients, setClients] = useState<Client[]>([]);
@@ -49,8 +50,10 @@ export default function ClientsPage() {
        <main className="pb-20">
         <ul className="divide-y divide-gray-300">
           {filteredClients.map((client) => (
-            <li key={client.id} className="px-4 py-3">
-              <p className="font-semibold text-gray-900">{client.name}</p>
+            <li key={client.id}>
+              <Link href={`/clients/${client.id}`} className="block px-4 py-3 hover:bg-gray-50 active:bg-gray-100">
+                <p className="font-semibold text-gray-900">{client.name}</p>
+              </Link>
             </li>
           ))}
            {filteredClients.length === 0 && (
@@ -63,11 +66,11 @@ export default function ClientsPage() {
 
       <Button
         aria-label="Adicionar Cliente"
-        className="fixed bottom-6 right-6 bg-teal-400 hover:bg-teal-500 text-black rounded-full px-5 py-2 h-auto shadow-md text-base font-semibold select-none"
+        className="fixed bottom-6 right-6 bg-teal-400 hover:bg-teal-500 text-black rounded-full w-14 h-14 shadow-lg"
         onClick={() => router.push('/clients/new')}
+        size="icon"
       >
-        <Plus className="h-5 w-5" />
-        Adicionar
+        <Plus className="h-6 w-6" />
       </Button>
     </div>
   );

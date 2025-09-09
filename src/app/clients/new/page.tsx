@@ -8,7 +8,8 @@ import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { ArrowLeft, Check, User, Phone, Mail, MapPin, AlignLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -33,44 +34,7 @@ const clientSchema = z.object({
 
 type ClientFormValues = z.infer<typeof clientSchema>;
 
-const InputField = ({
-  icon: Icon,
-  name,
-  placeholder,
-  control,
-  required = false,
-  type = 'text',
-}: {
-  icon?: React.ElementType;
-  name: keyof ClientFormValues;
-  placeholder: string;
-  control: any;
-  required?: boolean;
-  type?: string;
-}) => (
-  <FormField
-    control={control}
-    name={name}
-    render={({ field }) => (
-      <FormItem>
-        <div className="flex items-center gap-3">
-          <div className="w-6 text-center">
-            {Icon && <Icon className="text-gray-500" />}
-          </div>
-          <div className="flex flex-col w-full">
-            <FormControl>
-              <Input type={type} placeholder={placeholder} {...field} />
-            </FormControl>
-            <FormMessage className="text-xs" />
-            {required && <span className="text-xs text-gray-500 mt-1">Obrigatório*</span>}
-          </div>
-        </div>
-      </FormItem>
-    )}
-  />
-);
-
-export default function AddClientPage() {
+export default function NewClientPage() {
   const router = useRouter();
   const { toast } = useToast();
 
@@ -97,9 +61,6 @@ export default function AddClientPage() {
   const clientType = form.watch('clientType');
 
   const handleSubmit = (values: ClientFormValues) => {
-    // Apenas o nome é obrigatório, então a validação do Zod já cuida disso.
-    // Se o nome não for fornecido, a submissão falhará e a mensagem de erro será exibida.
-    
     try {
       const newClient: Client = {
         ...values,
@@ -130,7 +91,7 @@ export default function AddClientPage() {
   return (
     <div className="bg-white min-h-screen flex flex-col">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)}>
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col flex-grow">
           <header className="flex items-center justify-between bg-primary h-14 px-4 text-white">
             <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-primary/90">
               <ArrowLeft />
@@ -141,49 +102,44 @@ export default function AddClientPage() {
             </Button>
           </header>
 
-          <Tabs defaultValue="fisica" className="w-full mt-6 px-4" onValueChange={(value) => form.setValue('clientType', value as 'fisica' | 'juridica')}>
-            <TabsList className="grid w-full grid-cols-2">
+          <Tabs defaultValue="fisica" className="w-full mt-6" onValueChange={(value) => form.setValue('clientType', value as 'fisica' | 'juridica')}>
+            <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto px-4">
               <TabsTrigger value="fisica" className="text-xs uppercase tracking-widest">Pessoa Física</TabsTrigger>
               <TabsTrigger value="juridica" className="text-xs uppercase tracking-widest">Pessoa Jurídica</TabsTrigger>
             </TabsList>
             
-            <main className="mt-6 px-2 pb-6 max-w-md mx-auto w-full">
+            <main className="mt-6 px-4 pb-6 max-w-md mx-auto w-full flex-grow">
                 <div className="flex flex-col gap-4">
-                  <InputField icon={User} name="name" placeholder={clientType === 'fisica' ? 'Nome do Cliente' : 'Razão Social'} control={form.control} required />
+                  <FormField control={form.control} name="name" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="sr-only">Nome</FormLabel>
+                      <FormControl><Input placeholder={clientType === 'fisica' ? 'Nome do Cliente' : 'Razão Social'} {...field} /></FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
+                  )}/>
                   
                   {clientType === 'fisica' ? (
-                      <InputField name="cpf" placeholder="CPF" control={form.control} />
+                      <FormField control={form.control} name="cpf" render={({ field }) => (<FormItem><FormControl><Input placeholder="CPF" {...field} /></FormControl><FormMessage /></FormItem>)}/>
                   ) : (
-                      <InputField name="cnpj" placeholder="CNPJ" control={form.control} />
+                      <FormField control={form.control} name="cnpj" render={({ field }) => (<FormItem><FormControl><Input placeholder="CNPJ" {...field} /></FormControl><FormMessage /></FormItem>)}/>
                   )}
 
-                  <InputField icon={Phone} name="mobile" placeholder="Celular" control={form.control} />
-                  <InputField name="phone" placeholder="Telefone" control={form.control} />
-                  <InputField icon={Mail} name="email" placeholder="Email" control={form.control} type="email" />
-                  <InputField icon={MapPin} name="address" placeholder="Endereço" control={form.control} />
+                  <FormField control={form.control} name="mobile" render={({ field }) => (<FormItem><FormControl><Input placeholder="Celular" {...field} /></FormControl><FormMessage /></FormItem>)}/>
+                  <FormField control={form.control} name="phone" render={({ field }) => (<FormItem><FormControl><Input placeholder="Telefone" {...field} /></FormControl><FormMessage /></FormItem>)}/>
+                  <FormField control={form.control} name="email" render={({ field }) => (<FormItem><FormControl><Input type="email" placeholder="Email" {...field} /></FormControl><FormMessage /></FormItem>)}/>
+                  <FormField control={form.control} name="address" render={({ field }) => (<FormItem><FormControl><Input placeholder="Endereço" {...field} /></FormControl><FormMessage /></FormItem>)}/>
 
                   <div className="flex gap-3">
-                     <FormField
-                        control={form.control}
-                        name="number"
-                        render={({ field }) => (
+                     <FormField control={form.control} name="number" render={({ field }) => (
                           <FormItem className="w-1/3"><FormControl><Input placeholder="Número" {...field} /></FormControl><FormMessage /></FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="neighborhood"
-                        render={({ field }) => (
+                        )}/>
+                      <FormField control={form.control} name="neighborhood" render={({ field }) => (
                           <FormItem className="flex-1"><FormControl><Input placeholder="Bairro" {...field} /></FormControl><FormMessage /></FormItem>
-                        )}
-                      />
+                        )}/>
                   </div>
 
                   <div className="flex gap-3">
-                     <FormField
-                        control={form.control}
-                        name="state"
-                        render={({ field }) => (
+                     <FormField control={form.control} name="state" render={({ field }) => (
                            <FormItem className="w-1/3">
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl><SelectTrigger><SelectValue placeholder="UF" /></SelectTrigger></FormControl>
@@ -198,12 +154,8 @@ export default function AddClientPage() {
                                 </SelectContent>
                               </Select>
                            </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="city"
-                        render={({ field }) => (
+                        )}/>
+                      <FormField control={form.control} name="city" render={({ field }) => (
                            <FormItem className="flex-1">
                               <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!form.watch('state')}>
                                 <FormControl><SelectTrigger><SelectValue placeholder="Cidade" /></SelectTrigger></FormControl>
@@ -213,13 +165,11 @@ export default function AddClientPage() {
                                 </SelectContent>
                               </Select>
                            </FormItem>
-                        )}
-                      />
+                        )}/>
                   </div>
                   
-                  <InputField name="cep" placeholder="CEP" control={form.control} />
-
-                  <InputField icon={AlignLeft} name="notes" placeholder="Observações" control={form.control} />
+                  <FormField control={form.control} name="cep" render={({ field }) => (<FormItem><FormControl><Input placeholder="CEP" {...field} /></FormControl><FormMessage /></FormItem>)}/>
+                  <FormField control={form.control} name="notes" render={({ field }) => (<FormItem><FormControl><Textarea placeholder="Observações" {...field} /></FormControl><FormMessage /></FormItem>)}/>
                 </div>
             </main>
           </Tabs>

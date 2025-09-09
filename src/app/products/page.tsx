@@ -5,8 +5,9 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Product } from '@/lib/types';
 import { getProducts } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { Plus, Box, Search } from 'lucide-react';
+import { Plus, Box } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -36,17 +37,19 @@ export default function ProductsPage() {
        <main className="pb-20">
         <ul className="divide-y divide-gray-300">
           {products.map((product) => (
-            <li key={product.id} className="flex justify-between items-center px-3 py-3">
-              <div>
-                <p className="text-base leading-tight">{product.description}</p>
-                <div className="flex items-center text-gray-500 text-xs mt-0.5 select-none">
-                  <Box className="mr-1.5 h-4 w-4" />
-                  <span>{product.category}</span>
+            <li key={product.id}>
+              <Link href={`/products/${product.id}`} className="flex justify-between items-center px-3 py-3 hover:bg-gray-50 active:bg-gray-100">
+                <div>
+                  <p className="text-base leading-tight">{product.description}</p>
+                  <div className="flex items-center text-gray-500 text-xs mt-0.5 select-none">
+                    <Box className="mr-1.5 h-4 w-4" />
+                    <span>{product.category}</span>
+                  </div>
                 </div>
-              </div>
-              <span className="text-base font-normal">
-                {product.salePrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-              </span>
+                <span className="text-base font-normal">
+                  {product.salePrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                </span>
+              </Link>
             </li>
           ))}
            {products.length === 0 && (

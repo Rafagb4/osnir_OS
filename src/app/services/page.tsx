@@ -5,8 +5,9 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Service } from '@/lib/types';
 import { getServices } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
@@ -36,11 +37,13 @@ export default function ServicesPage() {
        <main className="pb-20">
         <ul className="divide-y divide-gray-300">
           {services.map((service) => (
-            <li key={service.id} className="flex justify-between items-center px-4 py-3 text-base text-black">
-              <span>{service.description}</span>
-              <span>
-                {service.price > 0 ? service.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : ''}
-              </span>
+            <li key={service.id}>
+              <Link href={`/services/${service.id}`} className="flex justify-between items-center px-4 py-3 text-base text-black hover:bg-gray-50 active:bg-gray-100">
+                <span>{service.description}</span>
+                <span>
+                  {service.price > 0 ? service.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : ''}
+                </span>
+              </Link>
             </li>
           ))}
            {services.length === 0 && (
@@ -52,12 +55,12 @@ export default function ServicesPage() {
       </main>
 
       <Button
-        aria-label="Adicionar"
-        className="fixed bottom-4 right-4 bg-teal-400 hover:bg-teal-500 text-black rounded-full px-5 py-2 h-auto shadow-md text-base font-semibold select-none"
+        aria-label="Adicionar Serviço"
+        size="icon"
+        className="fixed bottom-6 right-6 bg-teal-400 hover:bg-teal-500 text-black rounded-full w-14 h-14 shadow-lg"
         onClick={() => router.push('/services/new')}
       >
-        <Plus className="h-5 w-5" />
-        Adicionar
+        <Plus className="h-6 w-6" />
       </Button>
     </div>
   );
