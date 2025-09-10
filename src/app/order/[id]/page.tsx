@@ -10,6 +10,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 const defaultLogo = 'https://i.imgur.com/J1yJO3s.png';
+const defaultCompanyData = {
+    name: 'WG Diesel E Direção Hidráulica',
+    owners: 'Wesley/Frank/Wilson',
+    address: 'Vereador Pedro Júlio, 30, Jd Andere, Varginha - MG',
+    mobile: '(35) 98854-1060',
+    email: 'wesleyasw@hotmail.com',
+    cnpj: '41142956000105',
+};
 
 export default function ServiceOrderPage() {
   const params = useParams();
@@ -17,7 +25,7 @@ export default function ServiceOrderPage() {
   const [order, setOrder] = useState<ServiceOrder | null>(null);
   const [client, setClient] = useState<Client | null>(null);
   const [logoUrl, setLogoUrl] = useState(defaultLogo);
-  const [companyData, setCompanyData] = useState<any>({});
+  const [companyData, setCompanyData] = useState<any>(defaultCompanyData);
   const [isClientSide, setIsClientSide] = useState(false);
   
   const loadData = useCallback(() => {
@@ -52,16 +60,8 @@ export default function ServiceOrderPage() {
         setCompanyData(parsedData);
         setLogoUrl(parsedData.logoUrl || defaultLogo);
     } else {
+        setCompanyData(defaultCompanyData);
         setLogoUrl(defaultLogo);
-        // Set default company data if nothing in local storage
-        setCompanyData({
-            name: 'WG Diesel E Direção Hidráulica',
-            owners: 'Wesley/Frank/Wilson',
-            address: 'Vereador Pedro Júlio, 30, Jd Andere, Varginha - MG',
-            mobile: '(35) 98854-1060',
-            email: 'wesleyasw@hotmail.com',
-            cnpj: '41142956000105',
-        });
     }
   }, [id]);
 
@@ -322,6 +322,8 @@ export default function ServiceOrderPage() {
     </div>
   );
 }
+
+    
 
     
 
