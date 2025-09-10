@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -58,7 +59,7 @@ const initialCompanyData: CompanyData = {
     website: '',
     cep: '37.026-430',
     neighborhood: 'Jd Andere',
-    address: 'Vereador Pedro Júlio, 30',
+    address: 'Vereador Pedro Júlio, 30, Jd Andere, Varginha - MG',
     city: 'Varginha',
     state: 'MG',
 };
@@ -318,3 +319,5 @@ export default function CompanyDataPage() {
         </div>
     );
 }
+
+    
