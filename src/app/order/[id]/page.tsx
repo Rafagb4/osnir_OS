@@ -149,7 +149,7 @@ export default function ServiceOrderPage() {
         <div className="print-container a4-paper mx-auto bg-white p-[12mm] text-black">
             {/* Header */}
             <header className="flex justify-between items-center mb-2">
-                <div className="w-[90px] h-[90px] flex-shrink-0">
+                <div className="w-[90px] h-[90px] flex-shrink-0 ml-4">
                     <Image src={logoUrl} alt="Logo" width={90} height={90} className="w-full h-full object-contain" />
                 </div>
                 <div className="text-right text-[11px] leading-[1.5] font-normal max-w-[400px] space-y-px">
@@ -164,9 +164,9 @@ export default function ServiceOrderPage() {
             <h2 className="text-center font-bold text-base mt-4 mb-6">ORDEM DE SERVIÇO</h2>
 
             {/* Client and OS Info */}
-             <section className="flex justify-between text-[10px] font-semibold mb-4">
+             <section className="flex justify-between text-[10px] mb-4">
                 <div className="w-[60%]">
-                    <div className="border-t border-b border-black py-1">
+                    <div className="border-t border-b border-black py-1 font-semibold">
                         <p>Dados do Cliente</p>
                     </div>
                     <div className="font-normal mt-1 text-[10px] leading-snug space-y-0.5">
@@ -178,9 +178,9 @@ export default function ServiceOrderPage() {
                     </div>
                 </div>
                 <div className="w-[38%] border-t border-b border-black">
-                    <p className="border-b border-black py-1">Numero da OS <span className="float-right">#{order.id}</span></p>
-                    <p className="border-b border-black py-1">Data <span className="float-right">{new Date(order.createdAt).toLocaleDateString()}</span></p>
-                    <p className="py-1">Status <span className="float-right font-bold">{order.status}</span></p>
+                    <p className="font-semibold border-b border-black py-1">Numero da OS <span className="float-right font-normal">#{order.id}</span></p>
+                    <p className="font-semibold border-b border-black py-1">Data <span className="float-right font-normal">{new Date(order.createdAt).toLocaleDateString()}</span></p>
+                    <p className="font-semibold py-1">Status <span className="float-right font-bold">{order.status}</span></p>
                 </div>
             </section>
             
@@ -301,7 +301,7 @@ export default function ServiceOrderPage() {
                         <span>Descontos</span>
                         <span>{(order.discount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                     </div>
-                     <div className="flex justify-between border-b border-black py-1">
+                     <div className="flex justify-between border-b border-black py-1 font-bold">
                         <span>Total</span>
                         <span>{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                     </div>
