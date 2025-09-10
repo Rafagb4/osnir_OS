@@ -178,9 +178,9 @@ export default function ServiceOrderPage() {
                     </div>
                 </div>
                 <div className="w-[38%] border-t border-b border-black">
-                    <p className="font-semibold border-b border-black py-1">Numero da OS <span className="float-right font-normal">#{order.id}</span></p>
-                    <p className="font-semibold border-b border-black py-1">Data <span className="float-right font-normal">{new Date(order.createdAt).toLocaleDateString()}</span></p>
-                    <p className="font-semibold py-1">Status <span className="float-right font-bold">{order.status}</span></p>
+                    <p className="py-1">Numero da OS <span className="float-right font-normal">#{order.id}</span></p>
+                    <p className="border-t border-black py-1">Data <span className="float-right font-normal">{new Date(order.createdAt).toLocaleDateString()}</span></p>
+                    <p className="border-t border-black py-1">Status <span className="float-right font-bold">{order.status}</span></p>
                 </div>
             </section>
             
@@ -293,15 +293,15 @@ export default function ServiceOrderPage() {
                     </div>
                 </div>
                 <div className="w-[38%]">
-                    <div className="flex justify-between border-t border-b border-black py-1">
+                    <div className="flex justify-between py-1">
                         <span>Subtotal</span>
                         <span>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                     </div>
-                    <div className="flex justify-between border-b border-black py-1">
+                    <div className="flex justify-between border-t border-black py-1">
                         <span>Descontos</span>
                         <span>{(order.discount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                     </div>
-                     <div className="flex justify-between border-b border-black py-1 font-bold">
+                     <div className="flex justify-between border-t border-black py-1 font-bold">
                         <span>Total</span>
                         <span>{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                     </div>
@@ -322,5 +322,7 @@ export default function ServiceOrderPage() {
     </div>
   );
 }
+
+    
 
     
