@@ -161,7 +161,7 @@ export default function ServiceOrderPage() {
                 </div>
             </header>
             <hr className="border-black border-t-[1.5px] mb-2"/>
-            <h2 className="text-center font-bold text-base mt-4 mb-6">ORDEM DE SERVIÇO</h2>
+            <h2 className="text-center font-bold text-base mt-6 mb-6">ORDEM DE SERVIÇO</h2>
 
             {/* Client and OS Info */}
              <section className="flex justify-between text-[10px] mb-4">
